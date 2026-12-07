@@ -43,7 +43,7 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 64px}
 .soft{background:var(--sf);border-radius:var(--r);padding:20px}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .mut{color:var(--mut)}.sm{font-size:13px}
 .btn{appearance:none;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:600 15px Inter;padding:10px 16px;border-radius:10px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
@@ -72,7 +72,7 @@ td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:stretch}
 .big{background:var(--gn);color:#fff;border-radius:20px;padding:28px;position:relative;overflow:hidden}
 .big .kpi{font-size:clamp(56px,9vw,96px)}
-.big svg{position:absolute;right:-20px;bottom:-30px;width:200px;opacity:.08}
+.big .mk{position:absolute;right:-24px;bottom:-36px;height:250px;opacity:.09;pointer-events:none}
 .big .pill{background:#fff;color:var(--gn)}
 .big .meter{background:rgba(255,255,255,.15)}
 .steps{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -117,6 +117,23 @@ footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bar img{height:34px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.fil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.fil button{all:unset;cursor:pointer;background:var(--sf);border-radius:14px;padding:14px 16px;border:2px solid transparent}
+.fil button[aria-pressed=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 9%,var(--bg))}
+.fil button:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,transparent)}
+.fil .kpi{font-size:32px}
+.sc{display:flex;flex-direction:column;gap:10px}
+.sc h3{margin:0;font-size:20px}
+.sc .row.end{margin-top:auto;padding-top:6px}
+.shead{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.crumb{font-size:14px;margin-bottom:6px;display:inline-block}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.choice label{display:flex;gap:12px;border:1px solid var(--ln);border-radius:12px;padding:14px;cursor:pointer}
+.choice label:has(input:checked){border-color:var(--g);background:color-mix(in srgb,var(--g) 9%,transparent)}
+.choice label:has(input:disabled){cursor:not-allowed;opacity:.75}
+.choice input{width:20px;height:20px;accent-color:var(--g);flex:none;margin-top:2px}
+.warnbox{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--am) 14%,transparent);color:var(--ink);font-size:14px;margin:12px 0}
+@media(max-width:700px){.fil{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -138,53 +155,61 @@ footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;
 <div id="layer"></div>
 <script>
 {
-const KEY='or-enquete-demo-v1';
+const KEY='or-enquete-demo-v2';
 const I18N={
-nl:{nav:{overview:'Overzicht',contacts:'Deelnemers',survey:'Enquête',mail:'Mailen',respond:'Invullen',results:'Rapport',production:'Naar productie'},
+nl:{nav:{overview:'Enquêtes',contacts:'Deelnemers',production:'Naar productie'},tabs:{setup:'Opzet',mail:'Mailen',respond:'Invullen',results:'Rapport'},
 demo:'Demo',demoNote:'Demo met fictieve gegevens. E-mails worden gesimuleerd (er gaat niets echt de deur uit) en alle data blijft alleen in deze browser.',
-responses:'reacties',of:'van',invited:'uitgenodigd',respRate:'respons',daysLeft:'dagen tot sluiting',closesOn:'Sluit op',closed:'Gesloten',open:'Open',draft:'Concept',status:'Status',
-steps:['Deelnemerslijst importeren','Enquête opstellen en openen','Uitnodiging versturen','Herinnering naar wie nog niet reageerde','Rapport bekijken en delen'],go:'Ga naar',
-anonTitle:'Hoe anonimiteit werkt',anon:'De app bewaart twee dingen apart: een deelnameregister (wie heeft gereageerd, nodig voor herinneringen) en de antwoorden zelf, zonder naam, e-mail, link of tijdstip. Antwoorden worden in willekeurige volgorde opgeslagen met alleen de datum. Uitsplitsingen met minder dan 5 reacties worden niet getoond.',
-simulate:'Simuleer 8 reacties',reset:'Demo terugzetten',resetQ:'Alle demodata terugzetten naar de beginstand?',yes:'Ja',cancel:'Annuleren',
-cTitle:'Deelnemers',cIntro:'Importeer namen en e-mailadressen uit een CSV-bestand (bijvoorbeeld een export uit Excel of het HR-systeem). Kolommen naam, e-mail en optioneel afdeling worden automatisch herkend; komma, puntkomma en tab werken allemaal.',
-drop:'Sleep een CSV-bestand hierheen of',choose:'kies een bestand',paste:'…of plak hier de regels',parse:'Controleer',importN:n=>`Importeer ${n} geldige deelnemers`,valid:'Geldig',invalid:'Ongeldig e-mailadres',dup:'Dubbel',search:'Zoek op naam, e-mail of afdeling',name:'Naam',email:'E-mail',dept:'Afdeling',inv:'Uitnodiging',add:'Toevoegen',remove:'Verwijder',clear:'Lijst leegmaken',clearQ:'Alle deelnemers en het deelnameregister wissen? Antwoorden blijven bewaard.',
-imported:n=>`${n} deelnemers geïmporteerd`,example:'Voorbeeld',none:'Nog geen deelnemers.',sent:'Verstuurd',notSent:'Niet verstuurd',reacted:'Gereageerd',
-sTitle:'Enquête opstellen',sName:'Titel',sIntro:'Introductietekst',sClose:'Sluitingsdatum en -tijd',addQ:'Vraag toevoegen',types:{single:'Eén antwoord',multi:'Meerdere antwoorden',scale:'Schaal 1–5',open:'Open vraag'},
+responses:'reacties',of:'van',invited:'uitgenodigd',respRate:'respons',daysLeft:'dagen tot sluiting',closesOn:'Sluit op',closedOn:'Gesloten op',closed:'Gesloten',open:'Open',draft:'Concept',all:'Alle',status:'Status',questions:'vragen',
+anonY:'Anoniem',anonN:'Niet anoniem',dashTitle:'Enquêtes',newS:'Nieuwe enquête',newTitle:'Nieuwe enquête',manage:'Beheren',report:'Rapport',dupS:'Kopiëren',delS:'Verwijderen',delSQ:t=>`Enquête “${t}” met alle reacties verwijderen?`,copyOf:'Kopie van',noneF:'Geen enquêtes met deze status.',back:'Alle enquêtes',
+nextUp:'Sluit als eerste',notInvited:'Nog niet verstuurd',
+anonTitle:'Hoe anonimiteit werkt',anon:'Bij een anonieme enquête bewaart de app twee dingen apart: een deelnameregister (wie heeft gereageerd, nodig voor herinneringen) en de antwoorden zelf, zonder naam, e-mail, link of tijdstip. Antwoorden worden in willekeurige volgorde opgeslagen met alleen de datum. Uitsplitsingen met minder dan 5 reacties worden niet getoond.',
+anonNote:'Bij een niet-anonieme enquête worden antwoorden aan de naam gekoppeld. Geschikt voor bijvoorbeeld aanmeldingen of interesse-uitvragen, niet voor gevoelige onderwerpen. Deelnemers zien dit in de mail en bovenaan het formulier.',
+simulate:'Simuleer 5 reacties',reset:'Demo terugzetten',resetQ:'Alle demodata terugzetten naar de beginstand?',yes:'Ja',cancel:'Annuleren',
+cTitle:'Deelnemers',cIntro:'Het adresboek voor alle enquêtes. Importeer namen en e-mailadressen uit een CSV-bestand (bijvoorbeeld een export uit Excel of het HR-systeem). Kolommen naam, e-mail en optioneel afdeling worden automatisch herkend; komma, puntkomma en tab werken allemaal. Per enquête kies je daarna de doelgroep.',
+drop:'Sleep een CSV-bestand hierheen of',choose:'kies een bestand',paste:'…of plak hier de regels',parse:'Controleer',importN:n=>`Importeer ${n} geldige deelnemers`,valid:'Geldig',invalid:'Ongeldig e-mailadres',dup:'Dubbel',search:'Zoek op naam, e-mail of afdeling',name:'Naam',email:'E-mail',dept:'Afdeling',add:'Toevoegen',remove:'Verwijder',clear:'Lijst leegmaken',clearQ:'Alle deelnemers wissen? Deelnameregisters van enquêtes worden ook gewist; antwoorden blijven bewaard.',
+imported:n=>`${n} deelnemers geïmporteerd`,example:'Voorbeeld',none:'Nog geen deelnemers.',sent:'Verstuurd',notSent:'Niet verstuurd',reacted:'Gereageerd',inSurveys:'Enquêtes',
+sName:'Titel',sIntro:'Introductietekst',sClose:'Sluitingsdatum en -tijd',addQ:'Vraag toevoegen',types:{single:'Eén antwoord',multi:'Meerdere antwoorden',scale:'Schaal 1–5',open:'Open vraag'},
+anonQ:'Anonimiteit',anonYd:'Antwoorden worden los van namen opgeslagen. De OR ziet alleen wie heeft gereageerd.',anonNd:'Antwoorden staan op naam. Alleen gebruiken als deelnemers dat vooraf weten.',anonLocked:'Vast, omdat er al reacties zijn.',
+aud:'Doelgroep',audAll:'Alle afdelingen',audN:n=>`${n} deelnemers in de doelgroep`,
 qText:'Vraag',qOpts:'Antwoordopties (één per regel)',low:'Label bij 1',high:'Label bij 5',req:'Verplicht',up:'Omhoog',down:'Omlaag',dupQ:'Kopieer',del:'Verwijder',
 openS:'Enquête openen',closeS:'Enquête sluiten',reopen:'Heropenen',toDraft:'Terug naar concept',preview:'Bekijk als deelnemer',editWarn:'Er zijn al reacties binnen. Vragen of opties wijzigen kan de resultaten onbetrouwbaar maken.',
-mTitle:'Mailen in OR-huisstijl',invite:'Uitnodiging',reminder:'Herinnering',subject:'Onderwerp',body:'Tekst',mailLang:'Taal van de mail',both:'NL + EN',placeholders:'Klik om in te voegen:',
-sendInv:n=>`Verstuur uitnodiging naar ${n} deelnemers`,sendRem:n=>`Verstuur herinnering naar ${n} niet-respondenten`,simNote:'Simulatie: er wordt niets echt verstuurd. In productie gaat dit via een mailservice met een geverifieerd OR-domein.',
+invite:'Uitnodiging',reminder:'Herinnering',subject:'Onderwerp',body:'Tekst',mailLang:'Taal van de mail',both:'NL + EN',placeholders:'Klik om in te voegen:',
+sendInv:n=>`Verstuur uitnodiging naar ${n} deelnemers`,sendRem:n=>`Verstuur herinnering naar ${n} niet-respondenten`,simNote:'Simulatie: er wordt niets echt verstuurd. In productie gaat dit via een mailservice met een geverifieerd OR-domein.',needOpen:'Open de enquête eerst (tab Opzet) om te kunnen versturen.',
 remWho:'Herinneringen gaan alleen naar wie nog niet heeft gereageerd. Dat weet de app uit het deelnameregister, niet uit de antwoorden.',auto:'Automatische herinneringen',auto3:'3 dagen voor sluiting',auto1:'1 dag voor sluiting',outbox:'Verzendlog',noOut:'Nog niets verstuurd.',copyHtml:'Kopieer mail-HTML',to:'Aan',from:'Van',
-confirmSend:(n,k)=>`${k} versturen naar ${n} ontvangers? (simulatie)`,simSent:n=>`${n} mails gesimuleerd verstuurd`,scheduled:'Ingepland',
-btnCta:'Vul de enquête in',mailFoot:'Je antwoorden zijn anoniem. De OR ziet alleen óf je hebt gereageerd (voor herinneringen), niet wát je hebt geantwoord. Deze link is persoonlijk en werkt één keer.',
-rTitle:'Invullen als deelnemer',rIntro:'In het echt krijgt iedere deelnemer alleen een eigen link per mail. Voor deze demo kies je hieronder namens wie je de enquête opent.',pick:'Open de link van',noInv:'Verstuur eerst de uitnodigingen.',already:'Deze link is al gebruikt. Bedankt voor je reactie!',closedMsg:'Deze enquête is gesloten.',notOpen:'Deze enquête is nog niet geopend.',
-submit:'Verstuur antwoorden',answered:'beantwoord',reqMiss:'Beantwoord de verplichte vragen (gemarkeerd).',thanks:'Bedankt!',thanksTxt:'Je antwoorden zijn anoniem opgeslagen. Je naam is alleen als ‘gereageerd’ gemarkeerd in het deelnameregister.',back:'Terug',previewMode:'Voorbeeldweergave: antwoorden worden niet opgeslagen.',optional:'optioneel',
-repTitle:'Rapport',split:'Uitsplitsen naar',all:'Alle reacties',perDay:'Reacties per dag',avg:'Gemiddelde',suppressed:'Te weinig reacties in deze groep (minder dan 5). Om anonimiteit te beschermen tonen we niets.',copyCsv:'Kopieer data (CSV)',copyRep:'Kopieer samenvatting',copied:'Gekopieerd',copyFail:'Kopiëren lukte niet. Selecteer de tekst hieronder en kopieer handmatig.',nResp:n=>`${n} reacties`,respondents:'van de respondenten',noResp:'Nog geen reacties.',generated:'Gegenereerd op',
+confirmSend:(n,k)=>`${k} versturen naar ${n} ontvangers? (simulatie)`,simSent:n=>`${n} mails gesimuleerd verstuurd`,scheduled:'Ingepland',when:'Wanneer',kind:'Soort',rcpt:'Ontvangers',simulated:'Gesimuleerd',nonResp:'niet-respondenten',
+btnCta:'Vul de enquête in',mailFootA:'Je antwoorden zijn anoniem. De OR ziet alleen óf je hebt gereageerd (voor herinneringen), niet wát je hebt geantwoord. Deze link is persoonlijk en werkt één keer.',mailFootN:'Let op: deze enquête is niet anoniem. De OR ziet je naam bij je antwoorden. Deze link is persoonlijk en werkt één keer.',
+rIntro:'In het echt krijgt iedere deelnemer alleen een eigen link per mail. Voor deze demo kies je hieronder namens wie je de enquête opent.',pick:'Open de link van',openSurvey:'Open enquête',noInv:'Verstuur eerst de uitnodigingen.',already:'Deze link is al gebruikt. Bedankt voor je reactie!',closedMsg:'Deze enquête is gesloten.',notOpen:'Deze enquête is nog niet geopend.',
+submit:'Verstuur antwoorden',answered:'beantwoord',reqMiss:'Beantwoord de verplichte vragen (gemarkeerd).',thanks:'Bedankt!',thanksA:'Je antwoorden zijn anoniem opgeslagen. Je naam is alleen als ‘gereageerd’ gemarkeerd in het deelnameregister.',thanksN:'Je antwoorden zijn opgeslagen.',backBtn:'Terug',previewMode:'Voorbeeldweergave: antwoorden worden niet opgeslagen.',optional:'optioneel',
+split:'Uitsplitsen naar',allResp:'Alle reacties',perDay:'Reacties per dag',avg:'Gemiddelde',suppressed:'Te weinig reacties in deze groep (minder dan 5). Om anonimiteit te beschermen tonen we niets.',copyCsv:'Kopieer data (CSV)',copyRep:'Kopieer samenvatting',copied:'Gekopieerd',copyFail:'Kopiëren lukte niet. Selecteer de tekst hieronder en kopieer handmatig.',nResp:n=>`${n} reacties`,respondents:'van de respondenten',noResp:'Nog geen reacties.',generated:'Gegenereerd op',perPerson:'Antwoorden per persoon',
 pTitle:'Wat is nodig om dit productierijp te maken',pIntro:'Deze demo laat zien hoe het kan werken. Voor echt gebruik met echte collega’s is meer nodig. Voor officiële raadplegingen en zeker voor OR-verkiezingen blijft het advies een bestaande, gecertificeerde tool (zoals LimeSurvey of OnlineORverkiezingen.nl).',
-prod:[['Server en opslag in de EU','Nu staat alles in je browser. Nodig: een beveiligde backend en database in de EU (bijvoorbeeld binnen de Transavia-cloudomgeving), versleuteling, back-ups en een pentest.'],['Inloggen','OR-beheerders via Transavia-SSO met MFA. Deelnemers via een eenmalige, onraadbare link of SSO, met rechten per rol.'],['Anonimiteit technisch borgen','Deelnameregister en antwoorden in gescheiden opslag zonder koppelsleutel, geen IP-adressen of exacte tijden, minimale groepsgrootte in elk rapport en een onafhankelijke review van het ontwerp.'],['Echt mailen','Een mailservice met SPF, DKIM en DMARC op een OR-domein, afstemming met IT zodat mails niet in spam belanden, en afhandeling van bounces.'],['AVG en afspraken','DPIA, afspraken met de privacy officer/FG en IT, verwerkersovereenkomsten, bewaartermijnen en een korte privacyverklaring voor deelnemers.'],['Beheer','Een vaste beheerder, logging, updates, toegankelijkheid (WCAG) en meertalige vragenlijsten. Reken op een ontwikkeltraject van weken plus doorlopend onderhoud.']],
+prod:[['Server en opslag in de EU','Nu staat alles in je browser. Nodig: een beveiligde backend en database in de EU (bijvoorbeeld binnen de Transavia-cloudomgeving), versleuteling, back-ups en een pentest.'],['Inloggen','OR-beheerders via Transavia-SSO met MFA. Deelnemers via een eenmalige, onraadbare link of SSO, met rechten per rol.'],['Anonimiteit technisch borgen','Deelnameregister en antwoorden in gescheiden opslag zonder koppelsleutel, geen IP-adressen of exacte tijden, minimale groepsgrootte in elk rapport en een onafhankelijke review van het ontwerp. Een enquête mag na de eerste reactie niet van anoniem naar niet-anoniem.'],['Echt mailen','Een mailservice met SPF, DKIM en DMARC op een OR-domein, afstemming met IT zodat mails niet in spam belanden, en afhandeling van bounces.'],['AVG en afspraken','DPIA, afspraken met de privacy officer/FG en IT, verwerkersovereenkomsten, bewaartermijnen per enquête en een korte privacyverklaring voor deelnemers.'],['Beheer','Een vaste beheerder, logging, updates, toegankelijkheid (WCAG) en meertalige vragenlijsten. Reken op een ontwikkeltraject van weken plus doorlopend onderhoud.']],
 footer:'Demo gebouwd voor de OR van Transavia. Fictieve namen en adressen; niets wordt echt verstuurd.'},
-en:{nav:{overview:'Overview',contacts:'Participants',survey:'Survey',mail:'Mailing',respond:'Respond',results:'Report',production:'Going live'},
+en:{nav:{overview:'Surveys',contacts:'Participants',production:'Going live'},tabs:{setup:'Setup',mail:'Mailing',respond:'Respond',results:'Report'},
 demo:'Demo',demoNote:'Demo with fictional data. Emails are simulated (nothing is actually sent) and all data stays in this browser only.',
-responses:'responses',of:'of',invited:'invited',respRate:'response rate',daysLeft:'days until closing',closesOn:'Closes on',closed:'Closed',open:'Open',draft:'Draft',status:'Status',
-steps:['Import the participant list','Build and open the survey','Send the invitation','Remind those who have not responded','Review and share the report'],go:'Go to',
-anonTitle:'How anonymity works',anon:'The app keeps two things apart: a participation register (who responded, needed for reminders) and the answers themselves, with no name, email, link or time. Answers are stored in random order with only the date. Breakdowns with fewer than 5 responses are not shown.',
-simulate:'Simulate 8 responses',reset:'Reset demo',resetQ:'Reset all demo data to the starting point?',yes:'Yes',cancel:'Cancel',
-cTitle:'Participants',cIntro:'Import names and email addresses from a CSV file (for example an export from Excel or the HR system). Name, email and optional department columns are detected automatically; comma, semicolon and tab all work.',
-drop:'Drop a CSV file here or',choose:'choose a file',paste:'…or paste the lines here',parse:'Check',importN:n=>`Import ${n} valid participants`,valid:'Valid',invalid:'Invalid email address',dup:'Duplicate',search:'Search name, email or department',name:'Name',email:'Email',dept:'Department',inv:'Invitation',add:'Add',remove:'Remove',clear:'Clear list',clearQ:'Delete all participants and the participation register? Answers are kept.',
-imported:n=>`${n} participants imported`,example:'Example',none:'No participants yet.',sent:'Sent',notSent:'Not sent',reacted:'Responded',
-sTitle:'Build the survey',sName:'Title',sIntro:'Introduction',sClose:'Closing date and time',addQ:'Add question',types:{single:'Single choice',multi:'Multiple choice',scale:'Scale 1–5',open:'Open question'},
+responses:'responses',of:'of',invited:'invited',respRate:'response rate',daysLeft:'days until closing',closesOn:'Closes on',closedOn:'Closed on',closed:'Closed',open:'Open',draft:'Draft',all:'All',status:'Status',questions:'questions',
+anonY:'Anonymous',anonN:'Not anonymous',dashTitle:'Surveys',newS:'New survey',newTitle:'New survey',manage:'Manage',report:'Report',dupS:'Copy',delS:'Delete',delSQ:t=>`Delete survey “${t}” and all its responses?`,copyOf:'Copy of',noneF:'No surveys with this status.',back:'All surveys',
+nextUp:'Closes first',notInvited:'Not sent yet',
+anonTitle:'How anonymity works',anon:'For an anonymous survey the app keeps two things apart: a participation register (who responded, needed for reminders) and the answers themselves, with no name, email, link or time. Answers are stored in random order with only the date. Breakdowns with fewer than 5 responses are not shown.',
+anonNote:'In a non-anonymous survey answers are linked to names. Suitable for sign-ups or expressions of interest, not for sensitive topics. Participants see this in the email and at the top of the form.',
+simulate:'Simulate 5 responses',reset:'Reset demo',resetQ:'Reset all demo data to the starting point?',yes:'Yes',cancel:'Cancel',
+cTitle:'Participants',cIntro:'The address book for all surveys. Import names and email addresses from a CSV file (for example an export from Excel or the HR system). Name, email and optional department columns are detected automatically; comma, semicolon and tab all work. Each survey then picks its audience.',
+drop:'Drop a CSV file here or',choose:'choose a file',paste:'…or paste the lines here',parse:'Check',importN:n=>`Import ${n} valid participants`,valid:'Valid',invalid:'Invalid email address',dup:'Duplicate',search:'Search name, email or department',name:'Name',email:'Email',dept:'Department',add:'Add',remove:'Remove',clear:'Clear list',clearQ:'Delete all participants? Survey participation registers are cleared too; answers are kept.',
+imported:n=>`${n} participants imported`,example:'Example',none:'No participants yet.',sent:'Sent',notSent:'Not sent',reacted:'Responded',inSurveys:'Surveys',
+sName:'Title',sIntro:'Introduction',sClose:'Closing date and time',addQ:'Add question',types:{single:'Single choice',multi:'Multiple choice',scale:'Scale 1–5',open:'Open question'},
+anonQ:'Anonymity',anonYd:'Answers are stored apart from names. The works council only sees who responded.',anonNd:'Answers are stored by name. Only use when participants know this beforehand.',anonLocked:'Fixed, because responses have come in.',
+aud:'Audience',audAll:'All departments',audN:n=>`${n} participants in the audience`,
 qText:'Question',qOpts:'Answer options (one per line)',low:'Label for 1',high:'Label for 5',req:'Required',up:'Up',down:'Down',dupQ:'Copy',del:'Delete',
 openS:'Open survey',closeS:'Close survey',reopen:'Reopen',toDraft:'Back to draft',preview:'View as participant',editWarn:'Responses have already come in. Changing questions or options can make the results unreliable.',
-mTitle:'Mailing in works council style',invite:'Invitation',reminder:'Reminder',subject:'Subject',body:'Text',mailLang:'Mail language',both:'NL + EN',placeholders:'Click to insert:',
-sendInv:n=>`Send invitation to ${n} participants`,sendRem:n=>`Send reminder to ${n} non-respondents`,simNote:'Simulation: nothing is actually sent. In production this goes through a mail service with a verified works council domain.',
+invite:'Invitation',reminder:'Reminder',subject:'Subject',body:'Text',mailLang:'Mail language',both:'NL + EN',placeholders:'Click to insert:',
+sendInv:n=>`Send invitation to ${n} participants`,sendRem:n=>`Send reminder to ${n} non-respondents`,simNote:'Simulation: nothing is actually sent. In production this goes through a mail service with a verified works council domain.',needOpen:'Open the survey first (Setup tab) to send.',
 remWho:'Reminders only go to people who have not responded yet. The app knows this from the participation register, not from the answers.',auto:'Automatic reminders',auto3:'3 days before closing',auto1:'1 day before closing',outbox:'Send log',noOut:'Nothing sent yet.',copyHtml:'Copy mail HTML',to:'To',from:'From',
-confirmSend:(n,k)=>`Send ${k.toLowerCase()} to ${n} recipients? (simulation)`,simSent:n=>`${n} emails sent (simulated)`,scheduled:'Scheduled',
-btnCta:'Take the survey',mailFoot:'Your answers are anonymous. The works council only sees whether you responded (for reminders), not what you answered. This link is personal and works once.',
-rTitle:'Respond as a participant',rIntro:'In real life each participant only receives their own link by email. For this demo, choose below on whose behalf you open the survey.',pick:'Open the link of',noInv:'Send the invitations first.',already:'This link has already been used. Thank you for responding!',closedMsg:'This survey is closed.',notOpen:'This survey has not been opened yet.',
-submit:'Submit answers',answered:'answered',reqMiss:'Please answer the required questions (marked).',thanks:'Thank you!',thanksTxt:'Your answers were stored anonymously. Your name is only marked as ‘responded’ in the participation register.',back:'Back',previewMode:'Preview: answers are not saved.',optional:'optional',
-repTitle:'Report',split:'Break down by',all:'All responses',perDay:'Responses per day',avg:'Average',suppressed:'Too few responses in this group (fewer than 5). Nothing is shown to protect anonymity.',copyCsv:'Copy data (CSV)',copyRep:'Copy summary',copied:'Copied',copyFail:'Copying failed. Select the text below and copy it manually.',nResp:n=>`${n} responses`,respondents:'of respondents',noResp:'No responses yet.',generated:'Generated on',
+confirmSend:(n,k)=>`Send ${k.toLowerCase()} to ${n} recipients? (simulation)`,simSent:n=>`${n} emails sent (simulated)`,scheduled:'Scheduled',when:'When',kind:'Type',rcpt:'Recipients',simulated:'Simulated',nonResp:'non-respondents',
+btnCta:'Take the survey',mailFootA:'Your answers are anonymous. The works council only sees whether you responded (for reminders), not what you answered. This link is personal and works once.',mailFootN:'Please note: this survey is not anonymous. The works council sees your name with your answers. This link is personal and works once.',
+rIntro:'In real life each participant only receives their own link by email. For this demo, choose below on whose behalf you open the survey.',pick:'Open the link of',openSurvey:'Open survey',noInv:'Send the invitations first.',already:'This link has already been used. Thank you for responding!',closedMsg:'This survey is closed.',notOpen:'This survey has not been opened yet.',
+submit:'Submit answers',answered:'answered',reqMiss:'Please answer the required questions (marked).',thanks:'Thank you!',thanksA:'Your answers were stored anonymously. Your name is only marked as ‘responded’ in the participation register.',thanksN:'Your answers have been saved.',backBtn:'Back',previewMode:'Preview: answers are not saved.',optional:'optional',
+split:'Break down by',allResp:'All responses',perDay:'Responses per day',avg:'Average',suppressed:'Too few responses in this group (fewer than 5). Nothing is shown to protect anonymity.',copyCsv:'Copy data (CSV)',copyRep:'Copy summary',copied:'Copied',copyFail:'Copying failed. Select the text below and copy it manually.',nResp:n=>`${n} responses`,respondents:'of respondents',noResp:'No responses yet.',generated:'Generated on',perPerson:'Answers per person',
 pTitle:'What it takes to go live',pIntro:'This demo shows how it could work. Real use with real colleagues needs more. For official consultations, and certainly for works council elections, the advice remains an existing, certified tool (such as LimeSurvey or OnlineORverkiezingen.nl).',
-prod:[['Server and storage in the EU','Everything now lives in your browser. Needed: a secured backend and database in the EU (for example inside Transavia’s cloud environment), encryption, backups and a penetration test.'],['Sign-in','Works council admins through Transavia SSO with MFA. Participants through a one-time, unguessable link or SSO, with role-based rights.'],['Anonymity by design','Participation register and answers in separate storage with no linking key, no IP addresses or exact times, a minimum group size in every report and an independent review of the design.'],['Real email','A mail service with SPF, DKIM and DMARC on a works council domain, alignment with IT so mails do not land in spam, and bounce handling.'],['GDPR and agreements','DPIA, agreements with the privacy officer/DPO and IT, processor agreements, retention periods and a short privacy notice for participants.'],['Maintenance','A named owner, logging, updates, accessibility (WCAG) and multilingual questionnaires. Expect a development effort of weeks plus ongoing maintenance.']],
+prod:[['Server and storage in the EU','Everything now lives in your browser. Needed: a secured backend and database in the EU (for example inside Transavia’s cloud environment), encryption, backups and a penetration test.'],['Sign-in','Works council admins through Transavia SSO with MFA. Participants through a one-time, unguessable link or SSO, with role-based rights.'],['Anonymity by design','Participation register and answers in separate storage with no linking key, no IP addresses or exact times, a minimum group size in every report and an independent review of the design. A survey must not switch from anonymous to named after the first response.'],['Real email','A mail service with SPF, DKIM and DMARC on a works council domain, alignment with IT so mails do not land in spam, and bounce handling.'],['GDPR and agreements','DPIA, agreements with the privacy officer/DPO and IT, processor agreements, retention periods per survey and a short privacy notice for participants.'],['Maintenance','A named owner, logging, updates, accessibility (WCAG) and multilingual questionnaires. Expect a development effort of weeks plus ongoing maintenance.']],
 footer:'Demo built for the Transavia works council. Fictional names and addresses; nothing is actually sent.'}};
 
 const $=s=>document.querySelector(s);
@@ -193,75 +218,92 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const pad=n=>String(n).padStart(2,'0');
 const localDay=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const clone=o=>JSON.parse(JSON.stringify(o));
 let lang='nl';try{lang=localStorage.getItem(KEY+'-lang')||'nl'}catch(e){}
 const t=k=>I18N[lang][k];
-const fmtDate=(s,time)=>{const d=new Date(s);if(isNaN(d))return '';return d.toLocaleDateString(lang==='nl'?'nl-NL':'en-GB',{weekday:'short',day:'numeric',month:'long',...(time?{hour:'2-digit',minute:'2-digit'}:{})})};
+const fmtDate=(s,time,l=lang)=>{const d=new Date(s);if(isNaN(d))return '';return d.toLocaleDateString(l==='nl'?'nl-NL':'en-GB',{weekday:'short',day:'numeric',month:'long',...(time?{hour:'2-digit',minute:'2-digit'}:{})})};
 
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 const FIRST=['Sanne','Daan','Noor','Milan','Lotte','Bram','Fleur','Joris','Iris','Ruben','Maud','Thijs','Eva','Sem','Julia','Lucas','Anouk','Tim','Lieke','Jesse','Sofia','Mehmet','Yara','Kevin','Amira','Pieter','Chloé','Marco','Elif','Diego'];
 const LAST=['de Wit','Bakker','Visser','Smit','Meijer','van Dijk','Mulder','Bos','Vos','Peters','Hendriks','Dekker','Brouwer','de Graaf','van Leeuwen','Kok','Jansen','Hermans','Postma','Verbeek'];
 const DEPTS=['Cockpit','Cabine','Grondoperatie','Techniek','Kantoor'];
 function demoContacts(){const r=rng(7),out=[],seen=new Set();while(out.length<48){const f=FIRST[Math.floor(r()*FIRST.length)],l=LAST[Math.floor(r()*LAST.length)];const em=(f+'.'+l).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'')+'@demo.example';if(seen.has(em))continue;seen.add(em);out.push({id:uid(),name:f+' '+l,email:em,dept:DEPTS[Math.floor(r()*DEPTS.length)]})}return out}
-const TPL={nl:{invite:{subject:'Jouw mening telt: {{enquete}}',body:'Beste {{naam}},\n\nDe ondernemingsraad wil graag weten hoe jij aankijkt tegen werkdruk en roosters, en welke onderwerpen wij in 2027 voorrang moeten geven. Invullen kost ongeveer 4 minuten.\n\nDe enquête sluit op {{sluitdatum}}.\n\nHartelijke groet,\nDe ondernemingsraad Transavia'},reminder:{subject:'Herinnering: {{enquete}} sluit op {{sluitdatum}}',body:'Beste {{naam}},\n\nWe hebben jouw reactie nog niet ontvangen. Elke stem helpt de OR om sterker te staan in het overleg met de directie.\n\nDe enquête sluit op {{sluitdatum}}. Het kost ongeveer 4 minuten.\n\nHartelijke groet,\nDe ondernemingsraad Transavia'}},
-en:{invite:{subject:'Your view counts: {{enquete}}',body:'Dear {{naam}},\n\nThe works council would like to know how you see workload and rosters, and which topics we should prioritise in 2027. It takes about 4 minutes.\n\nThe survey closes on {{sluitdatum}}.\n\nKind regards,\nThe Transavia works council'},reminder:{subject:'Reminder: {{enquete}} closes on {{sluitdatum}}',body:'Dear {{naam}},\n\nWe have not received your response yet. Every voice strengthens the works council in its talks with management.\n\nThe survey closes on {{sluitdatum}}. It takes about 4 minutes.\n\nKind regards,\nThe Transavia works council'}}};
-function seed(){
-  const now=new Date(),close=addDays(now,10);close.setHours(17,0,0,0);
-  const contacts=demoContacts();
-  const qs=[
-    {id:uid(),type:'single',text:'In welk onderdeel werk je?',options:['Cockpit','Cabine','Grondoperatie','Techniek','Kantoor'],req:true},
-    {id:uid(),type:'scale',text:'Hoe tevreden ben je over de stabiliteit van je rooster?',low:'Zeer ontevreden',high:'Zeer tevreden',req:true},
-    {id:uid(),type:'multi',text:'Welke onderwerpen moet de OR in 2027 voorrang geven?',options:['Roosters en rust','Uitvoering cao','Transformatieplan en reorganisatie','Duurzame inzetbaarheid','Opleiding en ontwikkeling'],req:false},
-    {id:uid(),type:'single',text:'Voel je je voldoende geïnformeerd door de OR?',options:['Ja','Deels','Nee'],req:true},
-    {id:uid(),type:'open',text:'Wat wil je de OR nog meegeven?',req:false}];
-  const S={contacts,survey:{title:'Werkdruk en roosters 2027',intro:'Deze korte enquête helpt de OR om jullie stem mee te nemen in het overleg met de directie. Je antwoorden zijn anoniem.',close:`${localDay(close)}T17:00`,status:'open',questions:qs},
-    tpl:JSON.parse(JSON.stringify(TPL)),mailLang:'both',auto:{d3:true,d1:false},reg:{},responses:[],outbox:[]};
-  const sentAt=addDays(now,-4);sentAt.setHours(9,30,0,0);
-  contacts.forEach(c=>S.reg[c.id]={tok:uid()+uid(),sent:sentAt.toISOString(),used:false});
-  S.outbox.push({kind:'invite',n:contacts.length,at:sentAt.toISOString(),lang:'both'});
-  const r=rng(42);const order=contacts.map(c=>c.id).sort(()=>r()-.5).slice(0,27);
-  order.forEach((id,i)=>{S.reg[id].used=true;addResp(S,fakeAnswers(qs,r,contacts.find(c=>c.id===id).dept),localDay(addDays(now,-4+Math.min(4,Math.floor(i/7)))),r)});
-  return S}
-const OPEN_TXT=['Meer voorspelbaarheid in het rooster zou veel schelen.','Graag vaker korte updates van de OR, ook via de app.','Let op de werkdruk tijdens de piekmaanden.','Fijn dat jullie dit vragen!','Duidelijkheid over het transformatieplan is belangrijk voor ons team.','Rusttijden na late diensten zijn soms krap.','Meer aandacht voor opleidingsbudget.'];
-function fakeAnswers(qs,r,dept){const a={};qs.forEach((q,i)=>{if(q.type==='single')a[q.id]=i===0&&dept&&q.options.includes(dept)?dept:q.options[Math.floor(Math.pow(r(),1.4)*q.options.length)];else if(q.type==='multi'){const s=q.options.filter(()=>r()<.45);a[q.id]=s.length?s:[q.options[0]]}else if(q.type==='scale')a[q.id]=Math.min(5,Math.max(1,Math.round(2.4+r()*2.6-r())));else if(r()<.4)a[q.id]=OPEN_TXT[Math.floor(r()*OPEN_TXT.length)]});return a}
-function addResp(S,answers,day,r=Math.random){S.responses.splice(Math.floor(r()*(S.responses.length+1)),0,{day,a:answers})}
+const TPL={nl:{invite:{subject:'Jouw mening telt: {{enquete}}',body:'Beste {{naam}},\n\nDe ondernemingsraad hoort graag hoe jij denkt over “{{enquete}}”. Invullen kost maar een paar minuten.\n\nDe enquête sluit op {{sluitdatum}}.\n\nHartelijke groet,\nDe ondernemingsraad Transavia'},reminder:{subject:'Herinnering: {{enquete}} sluit op {{sluitdatum}}',body:'Beste {{naam}},\n\nWe hebben jouw reactie nog niet ontvangen. Elke stem helpt de OR om sterker te staan in het overleg met de directie.\n\nDe enquête sluit op {{sluitdatum}}.\n\nHartelijke groet,\nDe ondernemingsraad Transavia'}},
+en:{invite:{subject:'Your view counts: {{enquete}}',body:'Dear {{naam}},\n\nThe works council would like to hear your view on “{{enquete}}”. It only takes a few minutes.\n\nThe survey closes on {{sluitdatum}}.\n\nKind regards,\nThe Transavia works council'},reminder:{subject:'Reminder: {{enquete}} closes on {{sluitdatum}}',body:'Dear {{naam}},\n\nWe have not received your response yet. Every voice strengthens the works council in its talks with management.\n\nThe survey closes on {{sluitdatum}}.\n\nKind regards,\nThe Transavia works council'}}};
+const Q=(type,text,x={})=>({id:uid(),type,text,req:false,...x});
+function mkSurvey(o){const c=addDays(new Date(),o.days??14);return {id:uid(),title:o.title,intro:o.intro||'',close:`${localDay(c)}T17:00`,status:o.status||'draft',anon:o.anon!==false,audience:o.audience||[],questions:o.questions||[Q('single','',{options:['Ja','Nee'],req:true})],tpl:clone(TPL),mailLang:'both',auto:{d3:true,d1:false},reg:{},responses:[],outbox:[],created:new Date().toISOString()}}
+const OPEN1=['Meer voorspelbaarheid in het rooster zou veel schelen.','Graag vaker korte updates van de OR, ook via de app.','Let op de werkdruk tijdens de piekmaanden.','Fijn dat jullie dit vragen!','Duidelijkheid over het transformatieplan is belangrijk voor ons team.','Rusttijden na late diensten zijn soms krap.'];
+const OPEN2=['Ik heb ervaring met vitaliteitsprogramma’s.','Vooral interesse in het onderwerp pensioen.','Liefst online overleg.','Kan alleen buiten de piekmaanden.'];
+const OPEN3=['Spreekuur op locatie Schiphol is erg prettig.','Graag ook een online spreekuur.','Wist niet dat het spreekuur bestond.','Korte lijnen, fijn.'];
+function fakeAnswers(qs,r,dept,pool){const a={};qs.forEach((q,i)=>{if(q.type==='single')a[q.id]=i===0&&dept&&q.options.includes(dept)?dept:q.options[Math.floor(Math.pow(r(),1.4)*q.options.length)];else if(q.type==='multi'){const s=q.options.filter(()=>r()<.45);a[q.id]=s.length?s:[q.options[0]]}else if(q.type==='scale')a[q.id]=Math.min(5,Math.max(1,Math.round(2.4+r()*2.6-r())));else if(r()<.45)a[q.id]=pool[Math.floor(r()*pool.length)]});return a}
+function addResp(s,answers,day,cid,r=Math.random){const rec={day,a:answers};if(!s.anon)rec.cid=cid;s.responses.splice(Math.floor(r()*(s.responses.length+1)),0,rec)}
+function fillSurvey(s,contacts,sentDaysAgo,nResp,seedN,pool){const now=new Date(),r=rng(seedN);const aud=contacts.filter(c=>!s.audience.length||s.audience.includes(c.dept));const at=addDays(now,-sentDaysAgo);at.setHours(9,30,0,0);
+  aud.forEach(c=>s.reg[c.id]={sent:at.toISOString(),used:false});s.outbox.push({kind:'invite',n:aud.length,at:at.toISOString(),lang:'both'});
+  aud.map(c=>c).sort(()=>r()-.5).slice(0,nResp).forEach((c,i)=>{s.reg[c.id].used=true;addResp(s,fakeAnswers(s.questions,r,c.dept,pool),localDay(addDays(at,Math.min(sentDaysAgo,Math.floor(i/Math.max(1,Math.ceil(nResp/(sentDaysAgo+1))))))),c.id,r)})}
+function seed(){const contacts=demoContacts();
+  const s1=mkSurvey({title:'Werkdruk en roosters 2027',intro:'Deze korte enquête helpt de OR om jullie stem mee te nemen in het overleg met de directie. Je antwoorden zijn anoniem.',status:'open',days:10,questions:[
+    Q('single','In welk onderdeel werk je?',{options:DEPTS.slice(),req:true}),Q('scale','Hoe tevreden ben je over de stabiliteit van je rooster?',{low:'Zeer ontevreden',high:'Zeer tevreden',req:true}),
+    Q('multi','Welke onderwerpen moet de OR in 2027 voorrang geven?',{options:['Roosters en rust','Uitvoering cao','Transformatieplan en reorganisatie','Duurzame inzetbaarheid','Opleiding en ontwikkeling']}),
+    Q('single','Voel je je voldoende geïnformeerd door de OR?',{options:['Ja','Deels','Nee'],req:true}),Q('open','Wat wil je de OR nog meegeven?')]});
+  fillSurvey(s1,contacts,4,27,42,OPEN1);
+  const s2=mkSurvey({title:'Interesse werkgroep duurzame inzetbaarheid',intro:'De OR start een werkgroep. Laat weten of je wilt meedenken. Deze uitvraag is niet anoniem, zodat we je kunnen benaderen.',status:'open',anon:false,days:5,questions:[
+    Q('single','Wil je meedenken in de werkgroep?',{options:['Ja, graag','Misschien, stuur me informatie','Nee'],req:true}),Q('multi','Welke thema’s spreken je aan?',{options:['Pensioen en eerder stoppen','Gezondheid en vitaliteit','Opleiding en loopbaan','Roosters voor 55-plussers']}),
+    Q('single','Wanneer kun je het beste?',{options:['Ochtend','Middag','Avond','Alleen online']}),Q('open','Toelichting')]});
+  fillSurvey(s2,contacts,2,11,9,OPEN2);
+  const s3=mkSurvey({title:'Evaluatie OR-spreekuur 2026',intro:'Hoe heb je het OR-spreekuur dit jaar ervaren?',status:'closed',days:-12,audience:['Grondoperatie','Kantoor'],questions:[
+    Q('single','Hoe vaak heb je het spreekuur bezocht?',{options:['Nooit','Eén keer','Vaker'],req:true}),Q('scale','Hoe waardeer je het spreekuur?',{low:'Slecht',high:'Uitstekend'}),Q('open','Tips voor volgend jaar')]});
+  fillSurvey(s3,contacts,26,14,3,OPEN3);
+  const s4=mkSurvey({title:'Hybride werken op kantoor',intro:'Hoe bevalt de huidige regeling voor thuis- en kantoorwerk?',status:'draft',days:21,audience:['Kantoor'],questions:[
+    Q('scale','Hoe tevreden ben je over de huidige regeling?',{low:'Zeer ontevreden',high:'Zeer tevreden',req:true}),Q('single','Hoeveel dagen per week werk je gemiddeld thuis?',{options:['0','1','2','3 of meer']}),Q('open','Wat zou je willen veranderen?')]});
+  return {contacts,surveys:[s1,s2,s3,s4]}}
 
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.survey)S=seed();
+if(!S||!Array.isArray(S.surveys))S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let ui={sub:'invite',mlang:'nl',parsed:null,q:'',split:'',who:null,done:false,preview:false};
+let ui={sub:'invite',mlang:'nl',parsed:null,q:'',split:'',who:null,done:false,preview:false,filter:'all'};
+let sv=null;
 
-const closeDate=()=>new Date(S.survey.close);
-const isClosed=()=>S.survey.status==='closed'||Date.now()>closeDate();
-const statusPill=()=>S.survey.status==='draft'?`<span class="pill">${t('draft')}</span>`:isClosed()?`<span class="pill er">${t('closed')}</span>`:`<span class="pill ok">${t('open')}</span>`;
-const invitedIds=()=>S.contacts.filter(c=>S.reg[c.id]?.sent).map(c=>c.id);
-const usedCount=()=>S.contacts.filter(c=>S.reg[c.id]?.used).length;
-const daysLeft=()=>Math.max(0,Math.ceil((closeDate()-Date.now())/864e5));
+const closeDate=s=>new Date(s.close);
+const isClosed=s=>s.status==='closed'||(s.status==='open'&&Date.now()>closeDate(s));
+const stat=s=>s.status==='draft'?'draft':isClosed(s)?'closed':'open';
+const statusPill=s=>({draft:`<span class="pill">${t('draft')}</span>`,closed:`<span class="pill er">${t('closed')}</span>`,open:`<span class="pill ok">${t('open')}</span>`})[stat(s)];
+const anonPill=s=>s.anon?`<span class="pill">${LOCKS} ${t('anonY')}</span>`:`<span class="pill wa">${t('anonN')}</span>`;
+const inAud=(s,c)=>!s.audience.length||s.audience.includes(c.dept);
+const invitedN=s=>S.contacts.filter(c=>s.reg[c.id]?.sent).length;
+const usedN=s=>S.contacts.filter(c=>s.reg[c.id]?.used).length;
+const daysLeft=s=>Math.max(0,Math.ceil((closeDate(s)-Date.now())/864e5));
+const pctOf=s=>{const i=invitedN(s);return i?Math.round(usedN(s)/i*100):0};
+const sHref=(s,tab)=>`#s-${s.id}-${tab}`;
 
 function toast(m){const el=document.createElement('div');el.className='toast';el.textContent=m;document.body.append(el);setTimeout(()=>el.remove(),2600)}
 function ask(msg,ok){$('#layer').innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div><p style="font-size:17px">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-x="no">${t('cancel')}</button><button class="btn p" data-x="yes">${t('yes')}</button></div></div></div>`;
   $('#layer').onclick=e=>{const x=e.target.dataset.x;if(x==='yes'){$('#layer').innerHTML='';ok()}else if(x==='no'||e.target.classList.contains('modal'))$('#layer').innerHTML=''};$('#layer [data-x=yes]').focus()}
 async function copy(text){try{await navigator.clipboard.writeText(text);toast(t('copied'))}catch(e){$('#layer').innerHTML=`<div class="modal"><div><p>${t('copyFail')}</p><textarea style="min-height:240px" readonly>${esc(text)}</textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn p" data-x="no">OK</button></div></div></div>`;$('#layer').onclick=e=>{if(e.target.dataset.x==='no')$('#layer').innerHTML=''};const ta=$('#layer textarea');ta.focus();ta.select()}}
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+const LOCKS='<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
 
 /* ---------- views ---------- */
 const V={};
-V.overview=()=>{const inv=invitedIds().length,u=usedCount(),pct=inv?Math.round(u/inv*100):0;
-  const done=[S.contacts.length>0,S.survey.status!=='draft'&&S.survey.questions.length>0,inv>0,S.outbox.some(o=>o.kind==='reminder'),S.responses.length>0];
-  const links=['contacts','survey','mail','mail','results'];
-  return `<div class="hero"><section class="big"><svg viewBox="0 0 100 120" aria-hidden="true"><path fill="#fff" d="M30 0h14a6 6 0 0 1 6 6v18h18a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H50v22a20 20 0 0 0 40 0v-6a6 6 0 0 1 6-6h4v12a44 44 0 0 1-88 0V44H6a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6h18V6a6 6 0 0 1 6-6z"/></svg>
-  <div class="row" style="margin-bottom:10px">${statusPill()}<span style="opacity:.8;font-size:14px">${t('closesOn')} ${esc(fmtDate(S.survey.close,true))}</span></div>
-  <h1 style="color:#fff">${esc(S.survey.title)}</h1>
-  <div class="row" style="align-items:flex-end;gap:18px;margin:18px 0 14px"><span class="kpi">${pct}%</span><span style="padding-bottom:12px;opacity:.9">${t('respRate')}<br><b>${u}</b> ${t('of')} <b>${inv}</b> ${t('invited')}</span></div>
-  <div class="meter" style="max-width:460px"><i style="width:${pct}%"></i></div>
-  <div class="row" style="margin-top:20px;gap:24px"><div><div class="kpi" style="font-size:32px">${S.contacts.length}</div><span style="opacity:.8;font-size:14px">${t('nav').contacts.toLowerCase()}</span></div><div><div class="kpi" style="font-size:32px">${isClosed()?0:daysLeft()}</div><span style="opacity:.8;font-size:14px">${t('daysLeft')}</span></div><div><div class="kpi" style="font-size:32px">${S.survey.questions.length}</div><span style="opacity:.8;font-size:14px">${lang==='nl'?'vragen':'questions'}</span></div></div>
-  </section>
-  <section class="card"><h2>${lang==='nl'?'Stappen':'Steps'}</h2><ol class="steps">${t('steps').map((s,i)=>`<li class="${done[i]?'done':''}"><b>${done[i]?'✓':i+1}</b><span>${s}</span><a href="#${links[i]}">${t('go')}</a></li>`).join('')}</ol>
-  <div class="row" style="margin-top:14px"><button class="btn" data-act="sim" ${isClosed()||S.survey.status==='draft'?'disabled':''}>${t('simulate')}</button></div></section></div>
-  <div class="lock" style="margin-top:20px">${LOCK}<div><b>${t('anonTitle')}</b><br>${t('anon')}</div></div>`};
-const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+V.overview=()=>{const cnt={all:S.surveys.length,open:0,draft:0,closed:0};S.surveys.forEach(s=>cnt[stat(s)]++);
+  const order={open:0,draft:1,closed:2};const list=S.surveys.filter(s=>ui.filter==='all'||stat(s)===ui.filter).sort((a,b)=>order[stat(a)]-order[stat(b)]||(stat(a)==='closed'?closeDate(b)-closeDate(a):closeDate(a)-closeDate(b)));
+  const next=S.surveys.filter(s=>stat(s)==='open').sort((a,b)=>closeDate(a)-closeDate(b))[0];
+  return `<div class="row" style="justify-content:space-between"><h1 style="margin:0">${t('dashTitle')}</h1><button class="btn p" data-act="snew">+ ${t('newS')}</button></div>
+  <div class="fil" role="group">${['all','open','draft','closed'].map(k=>`<button data-act="filter" data-v="${k}" aria-pressed="${ui.filter===k}"><div class="kpi">${cnt[k]}</div><span class="mut">${k==='all'?t('all'):t(k)}</span></button>`).join('')}</div>
+  ${next&&ui.filter!=='draft'&&ui.filter!=='closed'?`<section class="big" style="margin-bottom:20px"><img class="mk" src="mark-white.png" alt="">
+   <div class="row" style="margin-bottom:10px">${statusPill(next)}${anonPill(next)}<span style="opacity:.85;font-size:14px">${t('nextUp')} · ${t('closesOn')} ${esc(fmtDate(next.close,true))}</span></div>
+   <h2 style="color:#fff;font-size:clamp(26px,3.6vw,40px)">${esc(next.title)}</h2>
+   <div class="row" style="align-items:flex-end;gap:18px;margin:14px 0 12px"><span class="kpi">${pctOf(next)}%</span><span style="padding-bottom:12px;opacity:.9">${t('respRate')}<br><b>${usedN(next)}</b> ${t('of')} <b>${invitedN(next)}</b> ${t('invited')}</span></div>
+   <div class="meter" style="max-width:460px"><i style="width:${pctOf(next)}%"></i></div>
+   <div class="row" style="margin-top:18px;gap:10px;position:relative"><a class="btn p" href="${sHref(next,'setup')}" style="text-decoration:none">${t('manage')}</a><a class="btn" href="${sHref(next,'results')}" style="text-decoration:none;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">${t('report')}</a><span style="opacity:.85;font-size:14px">${daysLeft(next)} ${t('daysLeft')}</span></div></section>`:''}
+  ${list.length?`<div class="grid g3">${list.filter(s=>!(next&&s===next&&ui.filter!=='draft'&&ui.filter!=='closed')).map(card).join('')}</div>`:`<p class="mut">${t('noneF')}</p>`}
+  <div class="lock" style="margin-top:22px">${LOCK}<div><b>${t('anonTitle')}</b><br>${t('anon')}</div></div>`};
+const card=s=>{const st=stat(s),inv=invitedN(s);return `<article class="card sc"><div class="row">${statusPill(s)}${anonPill(s)}</div><h3><a href="${sHref(s,'setup')}" style="color:inherit;text-decoration:none">${esc(s.title)}</a></h3>
+  <p class="sm mut" style="margin:0">${st==='closed'?t('closedOn'):t('closesOn')} ${esc(fmtDate(s.close,true))} · ${s.questions.length} ${t('questions')}${s.audience.length?' · '+esc(s.audience.join(', ')):''}</p>
+  ${inv?`<div><div class="row sm" style="justify-content:space-between"><span><b>${usedN(s)}</b> ${t('of')} ${inv} ${t('invited')}</span><b>${pctOf(s)}%</b></div><div class="meter" style="margin-top:6px"><i style="width:${pctOf(s)}%"></i></div></div>`:`<p class="sm mut" style="margin:0">${t('notInvited')}</p>`}
+  <div class="row end"><a class="btn p" href="${sHref(s,'setup')}" style="text-decoration:none">${t('manage')}</a>${s.responses.length?`<a class="btn" href="${sHref(s,'results')}" style="text-decoration:none">${t('report')}</a>`:''}</div><div class="row" style="gap:0;margin:-6px 0 -8px -10px"><button class="btn q" style="font-size:14px" data-act="sdup" data-id="${s.id}">${t('dupS')}</button><button class="btn q d" style="font-size:14px" data-act="sdel" data-id="${s.id}" aria-label="${t('delS')} ${esc(s.title)}">${t('delS')}</button></div></article>`};
 
-V.contacts=()=>{const q=ui.q.toLowerCase();const list=S.contacts.filter(c=>!q||(c.name+' '+c.email+' '+c.dept).toLowerCase().includes(q));
-  const p=ui.parsed;
-  return `<h1>${t('cTitle')}</h1><p class="mut" style="max-width:70ch">${t('cIntro')}</p>
+V.contacts=()=>{const q=ui.q.toLowerCase();const list=S.contacts.filter(c=>!q||(c.name+' '+c.email+' '+c.dept).toLowerCase().includes(q));const p=ui.parsed;
+  return `<h1>${t('cTitle')}</h1><p class="mut" style="max-width:72ch">${t('cIntro')}</p>
   <div class="grid g2"><section class="card"><div class="drop" id="drop"><p style="margin:0">${t('drop')} <label style="color:var(--gd);font-weight:600;cursor:pointer;text-decoration:underline">${t('choose')}<input type="file" id="file" accept=".csv,.txt,text/csv" hidden></label></p></div>
   <div class="fld" style="margin-top:14px"><label class="f" for="csv">${t('paste')}</label><textarea id="csv" placeholder="naam;email;afdeling&#10;Sanne de Wit;sanne.dewit@demo.example;Cabine">${esc(ui.csv||'')}</textarea></div>
   <div class="row"><button class="btn" data-act="parse">${t('parse')}</button><span class="sm mut">${t('example')}: <code>naam;email;afdeling</code></span></div></section>
@@ -269,7 +311,7 @@ V.contacts=()=>{const q=ui.q.toLowerCase();const list=S.contacts.filter(c=>!q||(
     <div class="scroll" style="max-height:330px"><table class="stack"><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('dept')}</th><th></th></tr></thead><tbody>${p.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${esc(r.dept)}</td><td>${r.err?`<span class="pill ${r.err==='dup'?'wa':'er'}">${t(r.err==='dup'?'dup':'invalid')}</span>`:`<span class="pill ok">${t('valid')}</span>`}</td></tr>`).join('')}</tbody></table></div>`
     :`<h3>${lang==='nl'?'Handmatig toevoegen':'Add manually'}</h3><form id="addf" class="grid" style="gap:10px"><input type="text" name="name" placeholder="${t('name')}" required><input type="email" name="email" placeholder="${t('email')}" required><input type="text" name="dept" placeholder="${t('dept')} (${t('optional')})"><div><button class="btn p">${t('add')}</button></div></form>`}</section></div>
   <section style="margin-top:24px"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">${S.contacts.length} ${t('nav').contacts.toLowerCase()}</h2><div class="row"><input type="search" id="q" placeholder="${t('search')}" value="${esc(ui.q)}" style="width:280px"><button class="btn d" data-act="clear" ${S.contacts.length?'':'disabled'}>${t('clear')}</button></div></div>
-  ${S.contacts.length?`<div class="scroll"><table class="stack"><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('dept')}</th><th>${t('inv')}</th><th></th></tr></thead><tbody>${list.map(c=>{const r=S.reg[c.id];return `<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.dept)}</td><td>${r?.used?`<span class="pill ok">${t('reacted')}</span>`:r?.sent?`<span class="pill">${t('sent')}</span>`:`<span class="pill wa">${t('notSent')}</span>`}</td><td style="text-align:end"><button class="btn q d" data-act="rm" data-id="${c.id}" aria-label="${t('remove')} ${esc(c.name)}">${t('remove')}</button></td></tr>`}).join('')}</tbody></table></div>`:`<p class="mut">${t('none')}</p>`}</section>`};
+  ${S.contacts.length?`<div class="scroll"><table class="stack"><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('dept')}</th><th class="n">${t('inSurveys')}</th><th></th></tr></thead><tbody>${list.map(c=>{const n=S.surveys.filter(s=>s.reg[c.id]?.sent).length;return `<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.dept)}</td><td class="n">${n}</td><td style="text-align:end"><button class="btn q d" data-act="rm" data-id="${c.id}" aria-label="${t('remove')} ${esc(c.name)}">${t('remove')}</button></td></tr>`}).join('')}</tbody></table></div>`:`<p class="mut">${t('none')}</p>`}</section>`};
 
 function parseCSV(text){text=text.replace(/^﻿/,'').trim();if(!text)return [];const first=text.split(/\r?\n/)[0];const d=[';','\t',','].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
   const rows=[];let row=[],f='',qq=false;for(let i=0;i<text.length;i++){const ch=text[i];if(qq){if(ch==='"'&&text[i+1]==='"'){f+='"';i++}else if(ch==='"')qq=false;else f+=ch}else if(ch==='"')qq=true;else if(ch===d){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}row.push(f);rows.push(row);
@@ -281,145 +323,167 @@ function parseCSV(text){text=text.replace(/^﻿/,'').trim();if(!text)return [];c
   return body.map(r=>{const email=(r[iE]||'').toLowerCase();const name=iN>=0?r[iN]||'':[r[iF],r[iL]].filter(Boolean).join(' ');const o={name,email,dept:iD>=0?r[iD]||'':''};
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))o.err='inv';else if(seen.has(email))o.err='dup';else seen.add(email);return o})}
 
-V.survey=()=>{const s=S.survey,has=S.responses.length>0;
-  return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1>${t('sTitle')}</h1><div class="row">${statusPill()}</div></div>
-  <div class="row">${s.status==='draft'?`<button class="btn p" data-act="st" data-v="open">${t('openS')}</button>`:isClosed()?`<button class="btn" data-act="st" data-v="open">${t('reopen')}</button>`:`<button class="btn" data-act="st" data-v="closed">${t('closeS')}</button>`}${s.status!=='draft'&&!has?`<button class="btn q" data-act="st" data-v="draft">${t('toDraft')}</button>`:''}<button class="btn" data-act="preview">${t('preview')}</button></div></div>
-  ${has?`<p class="pill wa" style="white-space:normal;margin:14px 0;padding:8px 12px;border-radius:10px">${t('editWarn')}</p>`:''}
-  <div class="grid g2" style="margin-top:16px"><div class="fld"><label class="f" for="s-title">${t('sName')}</label><input type="text" id="s-title" data-s="title" value="${esc(s.title)}"></div>
+/* survey shell */
+function shell(tab,inner){const s=sv;return `<a class="crumb" href="#overview">← ${t('back')}</a><div class="shead"><div><h1 style="margin-bottom:8px">${esc(s.title||t('newTitle'))}</h1><div class="row">${statusPill(s)}${anonPill(s)}<span class="sm mut">${stat(s)==='closed'?t('closedOn'):t('closesOn')} ${esc(fmtDate(s.close,true))}</span></div></div>
+  ${stat(s)==='open'?`<button class="btn" data-act="sim">${t('simulate')}</button>`:''}</div>
+  <div class="tabs" role="group" style="margin:14px 0 20px">${['setup','mail','respond','results'].map(k=>`<button data-act="tab" data-v="${k}" aria-pressed="${tab===k}">${t('tabs')[k]}</button>`).join('')}</div>${inner}`}
+
+V.setup=()=>{const s=sv,has=s.responses.length>0;const depts=[...new Set(S.contacts.map(c=>c.dept).filter(Boolean))].sort();const audN=S.contacts.filter(c=>inAud(s,c)).length;
+  return `<div class="row" style="margin-bottom:16px">${s.status==='draft'?`<button class="btn p" data-act="st" data-v="open">${t('openS')}</button>`:isClosed(s)?`<button class="btn" data-act="st" data-v="open">${t('reopen')}</button>`:`<button class="btn" data-act="st" data-v="closed">${t('closeS')}</button>`}${s.status!=='draft'&&!has?`<button class="btn q" data-act="st" data-v="draft">${t('toDraft')}</button>`:''}<button class="btn" data-act="preview">${t('preview')}</button></div>
+  ${has?`<p class="warnbox">${t('editWarn')}</p>`:''}
+  <div class="grid g2"><div class="fld"><label class="f" for="s-title">${t('sName')}</label><input type="text" id="s-title" data-s="title" value="${esc(s.title)}"></div>
   <div class="fld"><label class="f" for="s-close">${t('sClose')}</label><input type="datetime-local" id="s-close" data-s="close" value="${esc(s.close)}"></div></div>
   <div class="fld"><label class="f" for="s-intro">${t('sIntro')}</label><textarea id="s-intro" data-s="intro" style="min-height:80px">${esc(s.intro)}</textarea></div>
+  <fieldset class="fld" style="border:0;padding:0;margin:0 0 18px"><legend class="f">${t('anonQ')} ${has?`<span class="sm mut" style="font-weight:400">· ${t('anonLocked')}</span>`:''}</legend><div class="choice">
+   <label><input type="radio" name="anon" value="1" ${s.anon?'checked':''} ${has?'disabled':''}><span><b>${t('anonY')}</b><br><span class="sm mut">${t('anonYd')}</span></span></label>
+   <label><input type="radio" name="anon" value="0" ${!s.anon?'checked':''} ${has?'disabled':''}><span><b>${t('anonN')}</b><br><span class="sm mut">${t('anonNd')}</span></span></label></div></fieldset>
+  <fieldset class="fld" style="border:0;padding:0;margin:0 0 22px"><legend class="f">${t('aud')} <span class="sm mut" style="font-weight:400">· ${t('audN')(audN)}</span></legend><div class="row">
+   <label class="opt" style="margin:0"><input type="checkbox" data-aud="" ${!s.audience.length?'checked':''}>${t('audAll')}</label>${depts.map(d=>`<label class="opt" style="margin:0"><input type="checkbox" data-aud="${esc(d)}" ${s.audience.includes(d)?'checked':''}>${esc(d)}</label>`).join('')}</div></fieldset>
   <div id="qs">${s.questions.map((q,i)=>`<div class="q" data-qi="${i}"><div class="qh"><span class="qn">${i+1}</span><select data-qf="type" aria-label="Type" style="width:auto;min-width:190px">${Object.entries(t('types')).map(([k,v])=>`<option value="${k}" ${q.type===k?'selected':''}>${v}</option>`).join('')}</select>
     <label class="row sm" style="gap:6px;cursor:pointer"><input type="checkbox" data-qf="req" ${q.req?'checked':''} style="width:18px;height:18px;accent-color:var(--g)">${t('req')}</label><span class="sp"></span>
     <button class="btn q" data-act="qup" ${i?'':'disabled'} aria-label="${t('up')}">↑</button><button class="btn q" data-act="qdown" ${i<s.questions.length-1?'':'disabled'} aria-label="${t('down')}">↓</button><button class="btn q" data-act="qdup">${t('dupQ')}</button><button class="btn q d" data-act="qdel">${t('del')}</button></div>
     <div class="fld"><input type="text" data-qf="text" value="${esc(q.text)}" placeholder="${t('qText')}" aria-label="${t('qText')} ${i+1}"></div>
     ${q.type==='single'||q.type==='multi'?`<label class="f sm">${t('qOpts')}</label><textarea data-qf="options" style="min-height:96px">${esc((q.options||[]).join('\n'))}</textarea>`:''}
     ${q.type==='scale'?`<div class="grid g2" style="gap:10px"><input type="text" data-qf="low" value="${esc(q.low||'')}" placeholder="${t('low')}" aria-label="${t('low')}"><input type="text" data-qf="high" value="${esc(q.high||'')}" placeholder="${t('high')}" aria-label="${t('high')}"></div>`:''}</div>`).join('')}</div>
-  <div class="row"><span class="mut sm">${t('addQ')}:</span>${Object.entries(t('types')).map(([k,v])=>`<button class="btn" data-act="qadd" data-v="${k}">+ ${v}</button>`).join('')}</div>`};
+  <div class="row"><span class="mut sm">${t('addQ')}:</span>${Object.entries(t('types')).map(([k,v])=>`<button class="btn" data-act="qadd" data-v="${k}">+ ${v}</button>`).join('')}</div>
+  <div class="lock" style="margin-top:22px">${LOCK}<div>${s.anon?t('anon'):t('anonNote')}</div></div>`};
 
-function fill(str,c){const s=S.survey;return str.replaceAll('{{naam}}',c?c.name.split(' ')[0]:'Sanne').replaceAll('{{enquete}}',s.title).replaceAll('{{sluitdatum}}',fmtDate(s.close,true))}
-function mailHTML(kind,c){const langs=S.mailLang==='both'?['nl','en']:[S.mailLang];const L0=I18N[langs[0]];
-  const part=l=>{const tp=S.tpl[l][kind];const keep=lang;lang=l;const body=esc(fill(tp.body,c)).split(/\n{2,}/).map(p=>`<p style="margin:0 0 14px">${p.replace(/\n/g,'<br>')}</p>`).join('');lang=keep;return body};
-  const btn=langs.map(l=>I18N[l].btnCta).join(' / ');
+function fill(str,c,l){return str.replaceAll('{{naam}}',c?c.name.split(' ')[0]:'Sanne').replaceAll('{{enquete}}',sv.title).replaceAll('{{sluitdatum}}',fmtDate(sv.close,true,l))}
+function mailHTML(kind,c){const s=sv,langs=s.mailLang==='both'?['nl','en']:[s.mailLang];
+  const part=l=>esc(fill(s.tpl[l][kind].body,c,l)).split(/\n{2,}/).map(p=>`<p style="margin:0 0 14px">${p.replace(/\n/g,'<br>')}</p>`).join('');
+  const foot=l=>I18N[l][s.anon?'mailFootA':'mailFootN'];
   return `<div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#10241b;font-size:15px;line-height:1.55">
 <div style="background:#00AB61;padding:22px 28px"><img src="logo-${langs[0]}-white.png" alt="Transavia OR" height="40" style="display:block;height:40px"></div>
 <div style="padding:28px">${langs.map((l,i)=>(i?'<hr style="border:0;border-top:1px solid #d9e4de;margin:22px 0">':'')+part(l)).join('')}
-<p style="text-align:center;margin:26px 0"><a href="#respond" style="display:inline-block;background:#00AB61;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:10px">${esc(btn)}</a></p></div>
-<div style="background:#f2f7f4;padding:18px 28px;font-size:12px;color:#5b6b64">${langs.map(l=>esc(I18N[l].mailFoot)).join('<br><br>')}</div></div>`}
+<p style="text-align:center;margin:26px 0"><a href="#" style="display:inline-block;background:#00AB61;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:10px">${esc(langs.map(l=>I18N[l].btnCta).join(' / '))}</a></p></div>
+<div style="background:${s.anon?'#f2f7f4':'#fff4e5'};padding:18px 28px;font-size:12px;color:#5b6b64">${langs.map(l=>esc(foot(l))).join('<br><br>')}</div></div>`}
 
-V.mail=()=>{const k=ui.sub,tp=S.tpl[ui.mlang][k];const inv=invitedIds();const toInv=S.contacts.filter(c=>!S.reg[c.id]?.sent).length;const toRem=S.contacts.filter(c=>S.reg[c.id]?.sent&&!S.reg[c.id].used).length;const sample=S.contacts[0];
-  const subj=S.mailLang==='both'?fill(S.tpl.nl[k].subject,sample)+' / '+((()=>{const kp=lang;lang='en';const x=fill(S.tpl.en[k].subject,sample);lang=kp;return x})()):fill(S.tpl[S.mailLang][k].subject,sample);
-  const canSend=S.survey.status==='open'&&!isClosed();
-  return `<h1>${t('mTitle')}</h1>
-  <div class="tabs" role="group"><button data-act="sub" data-v="invite" aria-pressed="${k==='invite'}">${t('invite')}</button><button data-act="sub" data-v="reminder" aria-pressed="${k==='reminder'}">${t('reminder')}</button></div>
+V.mail=()=>{const s=sv,k=ui.sub,tp=s.tpl[ui.mlang][k];const toInv=S.contacts.filter(c=>inAud(s,c)&&!s.reg[c.id]?.sent).length;const toRem=S.contacts.filter(c=>s.reg[c.id]?.sent&&!s.reg[c.id].used).length;const sample=S.contacts.find(c=>inAud(s,c))||S.contacts[0];
+  const subj=(s.mailLang==='both'?['nl','en']:[s.mailLang]).map(l=>fill(s.tpl[l][k].subject,sample,l)).join(' / ');
+  const canSend=stat(s)==='open';
+  return `<div class="tabs" role="group"><button data-act="sub" data-v="invite" aria-pressed="${k==='invite'}">${t('invite')}</button><button data-act="sub" data-v="reminder" aria-pressed="${k==='reminder'}">${t('reminder')}</button></div>
   <div class="grid g2"><section>
-   <div class="fld"><label class="f" for="ml">${t('mailLang')}</label><select id="ml" data-act-change="mlang">${['nl','en','both'].map(v=>`<option value="${v}" ${S.mailLang===v?'selected':''}>${v==='both'?t('both'):v.toUpperCase()}</option>`).join('')}</select></div>
+   <div class="fld"><label class="f" for="ml">${t('mailLang')}</label><select id="ml">${['nl','en','both'].map(v=>`<option value="${v}" ${s.mailLang===v?'selected':''}>${v==='both'?t('both'):v.toUpperCase()}</option>`).join('')}</select></div>
    <div class="tabs" role="group" aria-label="Template">${['nl','en'].map(l=>`<button data-act="mlt" data-v="${l}" aria-pressed="${ui.mlang===l}">${lang==='nl'?'Tekst':'Text'} ${l.toUpperCase()}</button>`).join('')}</div>
    <div class="fld"><label class="f" for="t-sub">${t('subject')}</label><input type="text" id="t-sub" data-t="subject" value="${esc(tp.subject)}"></div>
    <div class="fld"><label class="f" for="t-body">${t('body')}</label><div class="chips"><span class="sm mut">${t('placeholders')}</span>${['{{naam}}','{{enquete}}','{{sluitdatum}}'].map(p=>`<button type="button" data-act="ph" data-v="${p}">${p}</button>`).join('')}</div><textarea id="t-body" data-t="body" style="min-height:240px">${esc(tp.body)}</textarea></div>
-   <div class="soft">${k==='invite'?`<button class="btn p" data-act="send" data-v="invite" ${toInv&&canSend?'':'disabled'}>${t('sendInv')(toInv)}</button>`:`<p class="sm">${t('remWho')}</p><button class="btn p" data-act="send" data-v="reminder" ${toRem&&canSend?'':'disabled'}>${t('sendRem')(toRem)}</button>
-     <p class="f" style="margin-top:16px">${t('auto')}</p><label class="row sm" style="gap:8px"><input type="checkbox" data-auto="d3" ${S.auto.d3?'checked':''} style="width:18px;height:18px;accent-color:var(--g)">${t('auto3')}</label><label class="row sm" style="gap:8px;margin-top:6px"><input type="checkbox" data-auto="d1" ${S.auto.d1?'checked':''} style="width:18px;height:18px;accent-color:var(--g)">${t('auto1')}</label>`}
+   <div class="soft">${canSend?'':`<p class="warnbox" style="margin-top:0">${t('needOpen')}</p>`}${k==='invite'?`<button class="btn p" data-act="send" data-v="invite" ${toInv&&canSend?'':'disabled'}>${t('sendInv')(toInv)}</button>`:`<p class="sm">${t('remWho')}</p><button class="btn p" data-act="send" data-v="reminder" ${toRem&&canSend?'':'disabled'}>${t('sendRem')(toRem)}</button>
+     <p class="f" style="margin-top:16px">${t('auto')}</p><label class="row sm" style="gap:8px"><input type="checkbox" data-auto="d3" ${s.auto.d3?'checked':''} style="width:18px;height:18px;accent-color:var(--g)">${t('auto3')}</label><label class="row sm" style="gap:8px;margin-top:6px"><input type="checkbox" data-auto="d1" ${s.auto.d1?'checked':''} style="width:18px;height:18px;accent-color:var(--g)">${t('auto1')}</label>`}
      <p class="sm mut" style="margin:12px 0 0">${t('simNote')}</p></div>
   </section><section><div class="mailwrap"><div class="mailhead"><span><b>${t('from')}:</b> Ondernemingsraad Transavia &lt;or@demo.example&gt;</span><span><b>${t('to')}:</b> ${esc(sample?sample.name+' <'+sample.email+'>':'—')}</span><span><b>${t('subject')}:</b> ${esc(subj)}</span></div>${mailHTML(k,sample)}</div>
    <div class="row" style="margin-top:10px"><button class="btn q" data-act="copyhtml">${t('copyHtml')}</button></div></section></div>
-  <section style="margin-top:24px"><h2>${t('outbox')}</h2>${S.outbox.length||S.auto.d3||S.auto.d1?`<div class="scroll"><table class="stack"><thead><tr><th>${lang==='nl'?'Wanneer':'When'}</th><th>${lang==='nl'?'Soort':'Type'}</th><th class="n">${lang==='nl'?'Ontvangers':'Recipients'}</th><th>${t('status')}</th></tr></thead><tbody>
-   ${[...S.outbox].reverse().map(o=>`<tr><td>${esc(fmtDate(o.at,true))}</td><td>${t(o.kind)} · ${o.lang==='both'?'NL+EN':esc(o.lang.toUpperCase())}</td><td class="n">${o.n}</td><td><span class="pill ok">${lang==='nl'?'Gesimuleerd':'Simulated'}</span></td></tr>`).join('')}
-   ${[['d3',3],['d1',1]].filter(([k])=>S.auto[k]).map(([k,d])=>{const at=addDays(closeDate(),-d);at.setHours(9,0,0,0);return `<tr><td>${esc(fmtDate(at.toISOString(),true))}</td><td>${t('reminder')} (auto)</td><td class="n">${lang==='nl'?'niet-respondenten':'non-respondents'}</td><td><span class="pill">${t('scheduled')}</span></td></tr>`}).join('')}
+  <section style="margin-top:24px"><h2>${t('outbox')}</h2>${s.outbox.length||(canSend&&(s.auto.d3||s.auto.d1))?`<div class="scroll"><table class="stack"><thead><tr><th>${t('when')}</th><th>${t('kind')}</th><th class="n">${t('rcpt')}</th><th>${t('status')}</th></tr></thead><tbody>
+   ${[...s.outbox].reverse().map(o=>`<tr><td>${esc(fmtDate(o.at,true))}</td><td>${t(o.kind)} · ${o.lang==='both'?'NL+EN':esc(o.lang.toUpperCase())}</td><td class="n">${o.n}</td><td><span class="pill ok">${t('simulated')}</span></td></tr>`).join('')}
+   ${canSend?[['d3',3],['d1',1]].filter(([k])=>s.auto[k]).map(([k,d])=>{const at=addDays(closeDate(s),-d);at.setHours(9,0,0,0);return at<new Date()?'':`<tr><td>${esc(fmtDate(at.toISOString(),true))}</td><td>${t('reminder')} (auto)</td><td class="n">${t('nonResp')}</td><td><span class="pill">${t('scheduled')}</span></td></tr>`}).join(''):''}
    </tbody></table></div>`:`<p class="mut">${t('noOut')}</p>`}</section>`};
 
-V.respond=()=>{const s=S.survey;
-  if(ui.done)return `<div class="card thanks" style="max-width:640px;margin:20px auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3.2 3L17 9"/></svg><h1>${t('thanks')}</h1><p class="mut">${t('thanksTxt')}</p><button class="btn" data-act="rback">${t('back')}</button></div>`;
-  if(ui.who||ui.preview){const c=S.contacts.find(x=>x.id===ui.who);const reg=c&&S.reg[c.id];let block='';
-    if(!ui.preview){if(reg?.used)block=t('already');else if(s.status==='draft')block=t('notOpen');else if(isClosed())block=t('closedMsg')}
-    return `<div style="max-width:720px;margin:auto"><button class="btn q" data-act="rback">← ${t('back')}</button>
+V.respond=()=>{const s=sv;
+  if(ui.done)return `<div class="card thanks" style="max-width:640px;margin:20px auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3.2 3L17 9"/></svg><h1>${t('thanks')}</h1><p class="mut">${s.anon?t('thanksA'):t('thanksN')}</p><button class="btn" data-act="rback">${t('backBtn')}</button></div>`;
+  if(ui.who||ui.preview){const c=S.contacts.find(x=>x.id===ui.who);const reg=c&&s.reg[c.id];let block='';
+    if(!ui.preview){if(reg?.used)block=t('already');else if(s.status==='draft')block=t('notOpen');else if(isClosed(s))block=t('closedMsg')}
+    return `<div style="max-width:720px;margin:auto"><button class="btn q" data-act="rback">← ${t('backBtn')}</button>
     <div class="card" style="padding:0;overflow:hidden;margin-top:8px"><div style="background:var(--g);padding:20px 24px"><img src="logo-${lang}-white.png" alt="Transavia OR" style="height:36px"></div><div style="padding:24px">
     ${ui.preview?`<p class="pill wa">${t('previewMode')}</p>`:''}<h1>${esc(s.title)}</h1><p class="mut">${esc(s.intro)}</p><p class="sm mut">${t('closesOn')} ${esc(fmtDate(s.close,true))}</p>
-    <div class="lock" style="margin:16px 0">${LOCK}<div>${t('mailFoot')}</div></div>
+    ${s.anon?`<div class="lock" style="margin:16px 0">${LOCK}<div>${t('mailFootA')}</div></div>`:`<p class="warnbox" style="margin:16px 0">${t('mailFootN')}${c?` (${esc(c.name)})`:''}</p>`}
     ${block?`<p class="pill ok" style="font-size:15px;padding:10px 14px;white-space:normal">${block}</p>`:`<form id="rf" novalidate>${s.questions.map((q,i)=>`<fieldset class="q" style="margin:0 0 14px" data-q="${q.id}"><legend style="font:600 17px Outfit;padding:0 4px">${i+1}. ${esc(q.text)} ${q.req?'<span style="color:var(--rd)">*</span>':`<span class="sm mut">(${t('optional')})</span>`}</legend>
       ${q.type==='single'||q.type==='multi'?(q.options||[]).map(o=>`<label class="opt"><input type="${q.type==='single'?'radio':'checkbox'}" name="${q.id}" value="${esc(o)}">${esc(o)}</label>`).join(''):''}
       ${q.type==='scale'?`<div class="scale">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="${q.id}" value="${n}">${n}</label>`).join('')}</div><div class="row sm mut" style="justify-content:space-between;margin-top:6px"><span>${esc(q.low||'')}</span><span>${esc(q.high||'')}</span></div>`:''}
       ${q.type==='open'?`<textarea name="${q.id}" maxlength="1000"></textarea>`:''}</fieldset>`).join('')}
       <p id="rerr" class="pill er" hidden style="white-space:normal;padding:8px 12px">${t('reqMiss')}</p><div class="row" style="justify-content:space-between"><span class="sm mut" id="prog"></span><button class="btn p">${t('submit')}</button></div></form>`}</div></div></div>`}
-  const inv=S.contacts.filter(c=>S.reg[c.id]?.sent);
-  return `<h1>${t('rTitle')}</h1><p class="mut" style="max-width:70ch">${t('rIntro')}</p>${inv.length?`<div class="fld" style="max-width:520px"><label class="f" for="who">${t('pick')}</label><select id="who"><option value="">—</option>${inv.map(c=>`<option value="${c.id}">${esc(c.name)}${S.reg[c.id].used?' ✓ '+t('reacted').toLowerCase():''}</option>`).join('')}</select></div><button class="btn p" data-act="rgo">${lang==='nl'?'Open enquête':'Open survey'}</button>`:`<p class="mut">${t('noInv')}</p>`}`};
+  const inv=S.contacts.filter(c=>s.reg[c.id]?.sent);
+  return `<p class="mut" style="max-width:70ch">${t('rIntro')}</p>${inv.length?`<div class="fld" style="max-width:520px"><label class="f" for="who">${t('pick')}</label><select id="who"><option value="">—</option>${inv.map(c=>`<option value="${c.id}">${esc(c.name)}${s.reg[c.id].used?' ✓ '+t('reacted').toLowerCase():''}</option>`).join('')}</select></div><button class="btn p" data-act="rgo">${t('openSurvey')}</button>`:`<p class="mut">${t('noInv')}</p>`}`};
 
-function aggregate(rs){return S.survey.questions.map(q=>{const vals=rs.map(r=>r.a[q.id]).filter(v=>v!==undefined&&v!==''&&!(Array.isArray(v)&&!v.length));
+function aggregate(rs){return sv.questions.map(q=>{const vals=rs.map(r=>r.a[q.id]).filter(v=>v!==undefined&&v!==''&&!(Array.isArray(v)&&!v.length));
   if(q.type==='open')return {q,n:vals.length,texts:vals};
   if(q.type==='scale'){const c=[1,2,3,4,5].map(k=>vals.filter(v=>+v===k).length);return {q,n:vals.length,c,avg:vals.length?vals.reduce((a,b)=>a+ +b,0)/vals.length:0}}
   const opts=q.options||[];return {q,n:vals.length,c:opts.map(o=>vals.filter(v=>Array.isArray(v)?v.includes(o):v===o).length),opts}})}
-const splitQs=()=>S.survey.questions.filter(q=>q.type==='single');
-function filtered(){const [qid,val]=ui.split?ui.split.split('::'):[];return qid?S.responses.filter(r=>r.a[qid]===val):S.responses}
-V.results=()=>{const rs=filtered(),inv=invitedIds().length,n=rs.length,tot=S.responses.length;const supp=ui.split&&n<5;
-  const days={};S.responses.forEach(r=>days[r.day]=(days[r.day]||0)+1);const dk=Object.keys(days).sort();const mx=Math.max(1,...Object.values(days));
-  const agg=aggregate(rs);
-  return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><img src="logo-${lang}-green.png" alt="Transavia OR" style="height:38px;margin-bottom:12px;display:block"><h1>${t('repTitle')}: ${esc(S.survey.title)}</h1><p class="sm mut">${statusPill()} ${t('generated')} ${esc(fmtDate(new Date(),true))}</p></div>
+function filtered(){const [qid,val]=ui.split?ui.split.split('::'):[];return qid?sv.responses.filter(r=>r.a[qid]===val):sv.responses}
+const fmtA=v=>Array.isArray(v)?v.join(', '):v??'';
+V.results=()=>{const s=sv,rs=filtered(),inv=invitedN(s),n=rs.length,tot=s.responses.length;const supp=s.anon&&ui.split&&n<5;
+  const days={};s.responses.forEach(r=>days[r.day]=(days[r.day]||0)+1);const dk=Object.keys(days).sort();const mx=Math.max(1,...Object.values(days));
+  const agg=aggregate(rs);const nameOf=id=>S.contacts.find(c=>c.id===id)?.name||'—';
+  return `<div class="row" style="justify-content:space-between;align-items:center"><div class="row"><img src="logo-${lang}-green.png" alt="Transavia OR" style="height:34px"><span class="sm mut">${t('generated')} ${esc(fmtDate(new Date(),true))}</span></div>
   <div class="row"><button class="btn" data-act="copyrep" ${tot?'':'disabled'}>${t('copyRep')}</button><button class="btn" data-act="copycsv" ${tot?'':'disabled'}>${t('copyCsv')}</button></div></div>
-  <div class="grid g3" style="margin:16px 0"><div class="soft"><div class="kpi">${tot}</div><span class="mut">${t('responses')}</span></div><div class="soft"><div class="kpi">${inv?Math.round(usedCount()/inv*100):0}%</div><span class="mut">${t('respRate')} (${usedCount()} ${t('of')} ${inv})</span></div>
+  <div class="grid g3" style="margin:16px 0"><div class="soft"><div class="kpi">${tot}</div><span class="mut">${t('responses')}</span></div><div class="soft"><div class="kpi">${pctOf(s)}%</div><span class="mut">${t('respRate')} (${usedN(s)} ${t('of')} ${inv})</span></div>
   <div class="soft"><span class="mut sm">${t('perDay')}</span><div class="days" style="margin-top:22px">${dk.map(d=>`<div style="height:${days[d]/mx*100}%" title="${esc(d)}: ${days[d]}"><span>${days[d]}</span></div>`).join('')}</div><div class="row sm mut" style="justify-content:space-between"><span>${dk[0]?esc(fmtDate(dk[0]+'T12:00')):''}</span><span>${dk.length>1?esc(fmtDate(dk[dk.length-1]+'T12:00')):''}</span></div></div></div>
-  ${tot?`<div class="row" style="margin-bottom:16px"><label class="f" for="split" style="margin:0">${t('split')}</label><select id="split" style="width:auto;min-width:260px"><option value="">${t('all')}</option>${splitQs().map(q=>(q.options||[]).map(o=>`<option value="${q.id}::${esc(o)}" ${ui.split===q.id+'::'+o?'selected':''}>${esc(o)}</option>`).join('')).join('')}</select>${ui.split?`<span class="pill">${t('nResp')(n)}</span>`:''}</div>
+  ${tot?`<div class="row" style="margin-bottom:16px"><label class="f" for="split" style="margin:0">${t('split')}</label><select id="split" style="width:auto;min-width:260px"><option value="">${t('allResp')}</option>${s.questions.filter(q=>q.type==='single').map(q=>`<optgroup label="${esc(q.text)}">${(q.options||[]).map(o=>`<option value="${q.id}::${esc(o)}" ${ui.split===q.id+'::'+o?'selected':''}>${esc(o)}</option>`).join('')}</optgroup>`).join('')}</select>${ui.split?`<span class="pill">${t('nResp')(n)}</span>`:''}</div>
   ${supp?`<div class="lock">${LOCK}<div>${t('suppressed')}</div></div>`:`<div class="grid g2">${agg.map((a,i)=>`<section class="card"><p class="sm mut" style="margin:0 0 4px">${i+1} · ${t('types')[a.q.type]} · ${t('nResp')(a.n)}</p><h3>${esc(a.q.text)}</h3>
     ${a.q.type==='open'?(a.texts.length?`<div style="max-height:420px;overflow:auto">${a.texts.map(x=>`<div class="open">${esc(x)}</div>`).join('')}</div>`:`<p class="mut">—</p>`)
     :a.q.type==='scale'?`<p><span class="kpi" style="font-size:36px">${a.avg.toFixed(1).replace('.',lang==='nl'?',':'.')}</span> <span class="mut">${t('avg')} (1–5)</span></p>${a.c.map((c,k)=>bar(`${k+1}${k===0&&a.q.low?' · '+esc(a.q.low):''}${k===4&&a.q.high?' · '+esc(a.q.high):''}`,c,a.n)).join('')}`
-    :a.opts.map((o,k)=>bar(esc(o),a.c[k],a.n)).join('')+(a.q.type==='multi'?`<p class="sm mut" style="margin-top:8px">% ${t('respondents')}</p>`:'')}</section>`).join('')}</div>`}`:`<p class="mut">${t('noResp')}</p>`}`};
+    :a.opts.map((o,k)=>bar(esc(o),a.c[k],a.n)).join('')+(a.q.type==='multi'?`<p class="sm mut" style="margin-top:8px">% ${t('respondents')}</p>`:'')}</section>`).join('')}</div>
+  ${!s.anon?`<section style="margin-top:24px"><h2>${t('perPerson')}</h2><div class="scroll"><table class="stack"><thead><tr><th>${t('name')}</th>${s.questions.map((q,i)=>`<th>${i+1}. ${esc(q.text)}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr><td><b>${esc(nameOf(r.cid))}</b></td>${s.questions.map(q=>`<td>${esc(fmtA(r.a[q.id]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`:''}`}`:`<p class="mut">${t('noResp')}</p>`}`};
 const bar=(lbl,c,n)=>{const p=n?Math.round(c/n*100):0;return `<div class="hbar"><span>${lbl}</span><span class="n" style="text-align:end;font-weight:600">${p}%</span><span class="sm mut" style="text-align:end">${c}</span><div class="meter"><i style="width:${p}%"></i></div></div>`};
 
 V.production=()=>`<h1>${t('pTitle')}</h1><p style="max-width:72ch">${t('pIntro')}</p><div class="grid g3" style="margin-top:18px">${t('prod').map(([h,b],i)=>`<section class="card"><span class="qn">${i+1}</span><h3 style="margin-top:10px">${h}</h3><p class="mut" style="margin:0">${b}</p></section>`).join('')}</div>`;
 
 /* ---------- render & events ---------- */
-const ROUTES=['overview','contacts','survey','mail','respond','results','production'];
-const route=()=>{const h=location.hash.slice(1);return ROUTES.includes(h)?h:'overview'};
-function render(){document.documentElement.lang=lang;const r=route();
+const TABS=['setup','mail','respond','results'];
+function route(){const h=location.hash.slice(1);const m=h.match(/^s-([a-z0-9]+)-(setup|mail|respond|results)$/);if(m){const s=S.surveys.find(x=>x.id===m[1]);if(s)return {page:'survey',s,tab:m[2]}}
+  return {page:['contacts','production'].includes(h)?h:'overview'}}
+function render(){document.documentElement.lang=lang;const r=route();sv=r.s||null;if((sv&&sv.id)!==ui.sid){ui.sid=sv&&sv.id;ui.who=null;ui.done=false;ui.preview=false;ui.split=''}
   $('#logo').src=`logo-${lang}-white.png`;$('#logo').alt=lang==='nl'?'Transavia ondernemingsraad':'Transavia works council';$('#demoTag').textContent=t('demo');$('#demoNote').textContent=t('demoNote');
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
-  $('#nav').innerHTML=ROUTES.map(k=>`<a href="#${k}" class="${k===r?'on':''}" ${k===r?'aria-current="page"':''}>${t('nav')[k]}</a>`).join('');
-  $('#app').innerHTML=V[r]();$('#foot').innerHTML=`<div class="row" style="justify-content:space-between"><span>${t('footer')}</span><button class="btn q" data-act="reset">${t('reset')}</button></div>`;
-  bindView(r)}
+  const navOn=r.page==='survey'?'overview':r.page;
+  $('#nav').innerHTML=['overview','contacts','production'].map(k=>`<a href="#${k}" class="${k===navOn?'on':''}" ${k===navOn?'aria-current="page"':''}>${t('nav')[k]}</a>`).join('');
+  $('#app').innerHTML=r.page==='survey'?shell(r.tab,V[r.tab]()):V[r.page]();
+  $('#foot').innerHTML=`<div class="row" style="justify-content:space-between"><span>${t('footer')}</span><button class="btn q" data-act="reset">${t('reset')}</button></div>`;
+  bindView(r.page==='survey'?r.tab:r.page)}
 function bindView(r){
   if(r==='contacts'){const dz=$('#drop'),fi=$('#file');const read=f=>{if(!f)return;const fr=new FileReader();fr.onload=()=>{ui.csv=fr.result;ui.parsed=summar(parseCSV(fr.result));render()};fr.readAsText(f)};
     fi.onchange=()=>read(fi.files[0]);dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');read(e.dataTransfer.files[0])};
     $('#q').oninput=e=>{ui.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)};
     const af=$('#addf');if(af)af.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(af));const em=d.email.trim().toLowerCase();if(S.contacts.some(c=>c.email===em)){toast(t('dup'));return}S.contacts.push({id:uid(),name:d.name.trim(),email:em,dept:d.dept.trim()});save();render()}}
-  if(r==='survey'){document.querySelectorAll('[data-s]').forEach(el=>el.oninput=()=>{S.survey[el.dataset.s]=el.value;save()});
-    document.querySelectorAll('[data-qi]').forEach(box=>{const q=S.survey.questions[+box.dataset.qi];box.querySelectorAll('[data-qf]').forEach(el=>{const f=el.dataset.qf;
+  if(r==='setup'){document.querySelectorAll('[data-s]').forEach(el=>el.oninput=()=>{sv[el.dataset.s]=el.value;save();if(el.dataset.s==='title')document.querySelector('.shead h1').textContent=el.value||t('newTitle')});
+    document.querySelectorAll('input[name=anon]').forEach(el=>el.onchange=()=>{sv.anon=el.value==='1';save();render()});
+    document.querySelectorAll('[data-aud]').forEach(el=>el.onchange=()=>{const d=el.dataset.aud;if(!d)sv.audience=[];else{sv.audience=el.checked?[...sv.audience,d]:sv.audience.filter(x=>x!==d)}save();render()});
+    document.querySelectorAll('[data-qi]').forEach(box=>{const q=sv.questions[+box.dataset.qi];box.querySelectorAll('[data-qf]').forEach(el=>{const f=el.dataset.qf;
       el.oninput=el.onchange=()=>{if(f==='req')q.req=el.checked;else if(f==='options')q.options=el.value.split('\n').map(x=>x.trim()).filter(Boolean);else q[f]=el.value;
         if(f==='type'){if((q.type==='single'||q.type==='multi')&&!q.options?.length)q.options=lang==='nl'?['Optie 1','Optie 2']:['Option 1','Option 2'];save();render()}else save()}})})}
-  if(r==='mail'){document.querySelectorAll('[data-t]').forEach(el=>el.oninput=()=>{S.tpl[ui.mlang][ui.sub][el.dataset.t]=el.value;save();clearTimeout(ui.tm);ui.tm=setTimeout(()=>{const a=document.activeElement,id=a?.id,p=a?.selectionStart;render();if(id){const n=document.getElementById(id);n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},350)});
-    $('#ml').onchange=e=>{S.mailLang=e.target.value;if(S.mailLang!=='both')ui.mlang=S.mailLang;save();render()};
-    document.querySelectorAll('[data-auto]').forEach(el=>el.onchange=()=>{S.auto[el.dataset.auto]=el.checked;save();render()})}
-  if(r==='respond'){const rf=$('#rf');if(rf){const upd=()=>{const d=collect(rf);$('#prog').textContent=`${Object.keys(d).length}/${S.survey.questions.length} ${t('answered')}`};rf.oninput=()=>{upd();$('#rerr').hidden=true};upd();
-    rf.onsubmit=e=>{e.preventDefault();const d=collect(rf);const miss=S.survey.questions.filter(q=>q.req&&d[q.id]===undefined);rf.querySelectorAll('fieldset').forEach(fs=>fs.style.borderColor=miss.some(q=>q.id===fs.dataset.q)?'var(--rd)':'');
+  if(r==='mail'){document.querySelectorAll('[data-t]').forEach(el=>el.oninput=()=>{sv.tpl[ui.mlang][ui.sub][el.dataset.t]=el.value;save();clearTimeout(ui.tm);ui.tm=setTimeout(()=>{const a=document.activeElement,id=a?.id,p=a?.selectionStart;render();if(id){const n=document.getElementById(id);n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},350)});
+    $('#ml').onchange=e=>{sv.mailLang=e.target.value;if(sv.mailLang!=='both')ui.mlang=sv.mailLang;save();render()};
+    document.querySelectorAll('[data-auto]').forEach(el=>el.onchange=()=>{sv.auto[el.dataset.auto]=el.checked;save();render()})}
+  if(r==='respond'){const rf=$('#rf');if(rf){const upd=()=>{const d=collect(rf);$('#prog').textContent=`${Object.keys(d).length}/${sv.questions.length} ${t('answered')}`};rf.oninput=()=>{upd();$('#rerr').hidden=true};upd();
+    rf.onsubmit=e=>{e.preventDefault();const d=collect(rf);const miss=sv.questions.filter(q=>q.req&&d[q.id]===undefined);rf.querySelectorAll('fieldset').forEach(fs=>fs.style.borderColor=miss.some(q=>q.id===fs.dataset.q)?'var(--rd)':'');
       if(miss.length){$('#rerr').hidden=false;rf.querySelector(`[data-q="${miss[0].id}"]`).scrollIntoView({behavior:'smooth',block:'center'});return}
-      if(!ui.preview){addResp(S,d,localDay(new Date()));S.reg[ui.who].used=true;save()}ui.done=true;render();scrollTo(0,0)}}}
+      if(!ui.preview){addResp(sv,d,localDay(new Date()),ui.who);sv.reg[ui.who].used=true;save()}ui.done=true;render();scrollTo(0,0)}}}
   if(r==='results'){const sp=$('#split');if(sp)sp.onchange=()=>{ui.split=sp.value;render()}}}
-function collect(f){const d={};S.survey.questions.forEach(q=>{if(q.type==='multi'){const v=[...f.querySelectorAll(`[name="${q.id}"]:checked`)].map(x=>x.value);if(v.length)d[q.id]=v}else if(q.type==='open'){const v=f.querySelector(`[name="${q.id}"]`).value.trim();if(v)d[q.id]=v}else{const v=f.querySelector(`[name="${q.id}"]:checked`);if(v)d[q.id]=q.type==='scale'?+v.value:v.value}});return d}
+function collect(f){const d={};sv.questions.forEach(q=>{if(q.type==='multi'){const v=[...f.querySelectorAll(`[name="${q.id}"]:checked`)].map(x=>x.value);if(v.length)d[q.id]=v}else if(q.type==='open'){const v=f.querySelector(`[name="${q.id}"]`).value.trim();if(v)d[q.id]=v}else{const v=f.querySelector(`[name="${q.id}"]:checked`);if(v)d[q.id]=q.type==='scale'?+v.value:v.value}});return d}
 function summar(rows){return {rows,ok:rows.filter(r=>!r.err).length}}
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
 
 document.addEventListener('click',e=>{const lb=e.target.closest('[data-lang]');if(lb){lang=lb.dataset.lang;try{localStorage.setItem(KEY+'-lang',lang)}catch(x){}render();return}
-  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v,qi=+b.closest('[data-qi]')?.dataset.qi,qs=S.survey.questions;
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v,qi=+b.closest('[data-qi]')?.dataset.qi,qs=sv?.questions;
   const A={
-   sim(){const pool=S.contacts.filter(c=>S.reg[c.id]?.sent&&!S.reg[c.id].used).slice(0,8);pool.forEach(c=>{S.reg[c.id].used=true;addResp(S,fakeAnswers(qs,Math.random,c.dept),localDay(new Date()))});save();render();toast(`+${pool.length} ${t('responses')}`)},
-   reset(){ask(t('resetQ'),()=>{S=seed();ui={...ui,parsed:null,csv:'',split:'',who:null,done:false,preview:false};save();render()})},
+   filter(){ui.filter=v;render()},
+   snew(){const s=mkSurvey({title:t('newTitle'),days:14});S.surveys.push(s);save();go(`s-${s.id}-setup`);setTimeout(()=>{const el=$('#s-title');el?.focus();el?.select()},50)},
+   sdup(){const o=S.surveys.find(x=>x.id===b.dataset.id);const s={...clone(o),id:uid(),title:`${t('copyOf')} ${o.title}`,status:'draft',reg:{},responses:[],outbox:[],created:new Date().toISOString()};s.questions.forEach(q=>q.id=uid());const c=addDays(new Date(),14);s.close=`${localDay(c)}T17:00`;S.surveys.push(s);save();go(`s-${s.id}-setup`)},
+   sdel(){const o=S.surveys.find(x=>x.id===b.dataset.id);ask(t('delSQ')(o.title),()=>{S.surveys=S.surveys.filter(x=>x!==o);save();render()})},
+   tab(){ui.who=null;ui.done=false;ui.preview=false;ui.split='';go(`s-${sv.id}-${v}`)},
+   sim(){const pool=S.contacts.filter(c=>sv.reg[c.id]?.sent&&!sv.reg[c.id].used).slice(0,5);pool.forEach(c=>{sv.reg[c.id].used=true;addResp(sv,fakeAnswers(sv.questions,Math.random,c.dept,OPEN1),localDay(new Date()),c.id)});save();render();toast(`+${pool.length} ${t('responses')}`)},
+   reset(){ask(t('resetQ'),()=>{S=seed();ui={...ui,parsed:null,csv:'',split:'',who:null,done:false,preview:false,filter:'all'};save();go('overview')})},
    parse(){ui.csv=$('#csv').value;ui.parsed=summar(parseCSV(ui.csv));render()},
    import(){const ok=ui.parsed.rows.filter(r=>!r.err);ok.forEach(r=>S.contacts.push({id:uid(),name:r.name||r.email.split('@')[0],email:r.email,dept:r.dept}));ui.parsed=null;ui.csv='';save();render();toast(t('imported')(ok.length))},
-   clear(){ask(t('clearQ'),()=>{S.contacts=[];S.reg={};save();render()})},
-   rm(){const id=b.dataset.id;S.contacts=S.contacts.filter(c=>c.id!==id);delete S.reg[id];save();render()},
-   st(){S.survey.status=v;if(v==='open'&&Date.now()>closeDate()){const c=addDays(new Date(),7);S.survey.close=`${localDay(c)}T17:00`}save();render()},
-   preview(){ui.preview=true;ui.who=null;ui.done=false;location.hash='respond';render()},
-   qadd(){const q={id:uid(),type:v,text:'',req:false};if(v==='single'||v==='multi')q.options=lang==='nl'?['Optie 1','Optie 2']:['Option 1','Option 2'];if(v==='scale'){q.low=lang==='nl'?'Helemaal oneens':'Strongly disagree';q.high=lang==='nl'?'Helemaal eens':'Strongly agree'}qs.push(q);save();render();setTimeout(()=>document.querySelector(`[data-qi="${qs.length-1}"] [data-qf=text]`)?.focus(),0)},
+   clear(){ask(t('clearQ'),()=>{S.contacts=[];S.surveys.forEach(s=>s.reg={});save();render()})},
+   rm(){const id=b.dataset.id;S.contacts=S.contacts.filter(c=>c.id!==id);S.surveys.forEach(s=>delete s.reg[id]);save();render()},
+   st(){sv.status=v;if(v==='open'&&Date.now()>closeDate(sv)){const c=addDays(new Date(),7);sv.close=`${localDay(c)}T17:00`}save();render()},
+   preview(){ui.preview=true;ui.who=null;ui.done=false;go(`s-${sv.id}-respond`)},
+   qadd(){const q=Q(v,'');if(v==='single'||v==='multi')q.options=lang==='nl'?['Optie 1','Optie 2']:['Option 1','Option 2'];if(v==='scale'){q.low=lang==='nl'?'Helemaal oneens':'Strongly disagree';q.high=lang==='nl'?'Helemaal eens':'Strongly agree'}qs.push(q);save();render();setTimeout(()=>document.querySelector(`[data-qi="${qs.length-1}"] [data-qf=text]`)?.focus(),0)},
    qup(){[qs[qi-1],qs[qi]]=[qs[qi],qs[qi-1]];save();render()},qdown(){[qs[qi+1],qs[qi]]=[qs[qi],qs[qi+1]];save();render()},
-   qdup(){qs.splice(qi+1,0,{...JSON.parse(JSON.stringify(qs[qi])),id:uid()});save();render()},
+   qdup(){qs.splice(qi+1,0,{...clone(qs[qi]),id:uid()});save();render()},
    qdel(){ask(`${t('del')}: “${qs[qi].text||'…'}”?`,()=>{qs.splice(qi,1);save();render()})},
    sub(){ui.sub=v;render()},mlt(){ui.mlang=v;render()},
    ph(){const ta=$('#t-body'),p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+v+ta.value.slice(ta.selectionEnd??p);ta.focus();ta.setSelectionRange(p+v.length,p+v.length);ta.dispatchEvent(new Event('input'))},
-   send(){const list=S.contacts.filter(c=>v==='invite'?!S.reg[c.id]?.sent:S.reg[c.id]?.sent&&!S.reg[c.id].used);ask(t('confirmSend')(list.length,t(v)),()=>{const at=new Date().toISOString();if(v==='invite')list.forEach(c=>S.reg[c.id]={tok:uid()+uid(),sent:at,used:false});S.outbox.push({kind:v,n:list.length,at,lang:S.mailLang});save();render();toast(t('simSent')(list.length))})},
-   copyhtml(){copy(mailHTML(ui.sub,S.contacts[0]))},
+   send(){const list=S.contacts.filter(c=>v==='invite'?inAud(sv,c)&&!sv.reg[c.id]?.sent:sv.reg[c.id]?.sent&&!sv.reg[c.id].used);ask(t('confirmSend')(list.length,t(v)),()=>{const at=new Date().toISOString();if(v==='invite')list.forEach(c=>sv.reg[c.id]={sent:at,used:false});sv.outbox.push({kind:v,n:list.length,at,lang:sv.mailLang});save();render();toast(t('simSent')(list.length))})},
+   copyhtml(){copy(mailHTML(ui.sub,S.contacts.find(c=>inAud(sv,c))||S.contacts[0]))},
    rgo(){const id=$('#who').value;if(!id)return;ui.who=id;ui.preview=false;ui.done=false;render();scrollTo(0,0)},
    rback(){ui.who=null;ui.preview=false;ui.done=false;render()},
-   copycsv(){const q=qs;const cell=x=>`"${String(x??'').replace(/"/g,'""')}"`;copy([q.map(x=>cell(x.text)).join(';'),...S.responses.map(r=>q.map(x=>cell(Array.isArray(r.a[x.id])?r.a[x.id].join(', '):r.a[x.id])).join(';'))].join('\n'))},
-   copyrep(){const rs=filtered();if(ui.split&&rs.length<5){toast(t('suppressed'));return}const inv=invitedIds().length;const L=[`${t('repTitle')}: ${S.survey.title}`,`${t('generated')} ${fmtDate(new Date(),true)}`,`${t('responses')}: ${S.responses.length} ${t('of')} ${inv} ${t('invited')} (${inv?Math.round(usedCount()/inv*100):0}% ${t('respRate')})`,ui.split?`${t('split')}: ${ui.split.split('::')[1]} (${rs.length})`:'',''];
-     aggregate(rs).forEach((a,i)=>{L.push(`${i+1}. ${a.q.text} (n=${a.n})`);if(a.q.type==='open')a.texts.forEach(x=>L.push(`   - ${x}`));else if(a.q.type==='scale'){L.push(`   ${t('avg')}: ${a.avg.toFixed(1)}`);a.c.forEach((c,k)=>L.push(`   ${k+1}: ${a.n?Math.round(c/a.n*100):0}% (${c})`))}else a.opts.forEach((o,k)=>L.push(`   ${o}: ${a.n?Math.round(a.c[k]/a.n*100):0}% (${a.c[k]})`));L.push('')});copy(L.filter((x,i)=>x!==''||i>3).join('\n'))}};
+   copycsv(){const cell=x=>`"${String(x??'').replace(/"/g,'""')}"`;const nm=!sv.anon;const nameOf=id=>S.contacts.find(c=>c.id===id)?.name||'';
+     copy([[...(nm?[t('name')]:[]),...qs.map(x=>x.text)].map(cell).join(';'),...sv.responses.map(r=>[...(nm?[nameOf(r.cid)]:[]),...qs.map(x=>fmtA(r.a[x.id]))].map(cell).join(';'))].join('\n'))},
+   copyrep(){const rs=filtered();if(sv.anon&&ui.split&&rs.length<5){toast(t('suppressed'));return}const inv=invitedN(sv);const L=[`${sv.title}`,`${t('generated')} ${fmtDate(new Date(),true)} · ${sv.anon?t('anonY'):t('anonN')}`,`${t('responses')}: ${sv.responses.length} ${t('of')} ${inv} ${t('invited')} (${pctOf(sv)}% ${t('respRate')})`];if(ui.split)L.push(`${t('split')}: ${ui.split.split('::')[1]} (${rs.length})`);L.push('');
+     aggregate(rs).forEach((a,i)=>{L.push(`${i+1}. ${a.q.text} (n=${a.n})`);if(a.q.type==='open')a.texts.forEach(x=>L.push(`   - ${x}`));else if(a.q.type==='scale'){L.push(`   ${t('avg')}: ${a.avg.toFixed(1)}`);a.c.forEach((c,k)=>L.push(`   ${k+1}: ${a.n?Math.round(c/a.n*100):0}% (${c})`))}else a.opts.forEach((o,k)=>L.push(`   ${o}: ${a.n?Math.round(a.c[k]/a.n*100):0}% (${a.c[k]})`));L.push('')});copy(L.join('\n'))}};
   if(A[a]){e.preventDefault();A[a]()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#layer').innerHTML=''});
-addEventListener('hashchange',()=>{if(route()!=='respond'){ui.who=null;ui.done=false;ui.preview=false}render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 save();render();
 }
 </script>

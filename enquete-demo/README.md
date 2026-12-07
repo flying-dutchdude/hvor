@@ -5,10 +5,12 @@ Demo-webapp voor anonieme enquêtes van de OR (NL/EN), in OR-huisstijl.
 Open `index.html` in een browser (of via GitHub Pages). Geen build-stap, geen afhankelijkheden behalve Google Fonts.
 
 ## Functies
+- Meerdere enquêtes met overzicht van open, concept en gesloten; kopiëren en verwijderen
+- Per enquête anoniem of niet-anoniem (vast zodra er reacties zijn), plus doelgroep per afdeling
 - Deelnemers importeren uit CSV (naam, e-mail, afdeling; `,` `;` of tab)
 - Enquête opstellen: één/meerdere antwoorden, schaal 1–5, open vraag; verplicht, sluitingsdatum, status
 - Uitnodiging en herinnering in OR-huisstijl (NL, EN of tweetalig), herinneringen alleen naar niet-respondenten
-- Anoniem invullen via eenmalige persoonlijke link
+- Invullen via eenmalige persoonlijke link; bij niet-anoniem staan antwoorden op naam en ziet de deelnemer dat vooraf
 - Rapport met uitsplitsing (groepen < 5 verborgen), kopiëren als samenvatting of CSV
 
 ## Wat is gesimuleerd
